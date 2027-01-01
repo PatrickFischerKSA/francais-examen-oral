@@ -114,3 +114,11 @@ Die [Push-Diagnose](https://patrickfischerksa.github.io/francais-examen-oral/#di
 Der Versanddienst speichert pro Anmeldung nur den letzten Testzeitpunkt und dessen Versandstatus. Die Statusabfrage erfordert die passende Push-Anmeldung. Die Bestätigung des Empfangs, der Anzeigeanforderung und eines möglichen Antippens bleibt lokal im Browser. Eine Annahme beim Push-Dienst beweist keinen Empfang. Auch eine erfolgreiche Anzeigeanforderung belegt kein sichtbares Banner. Fokusmodus, Stummschaltung und Betriebssystemeinstellungen werden nicht ausgelesen.
 
 Bei einem fehlenden Empfang öffne die App nach rund einer Minute erneut. Drei Minuten nach dem geplanten Test meldet die Diagnose bei fehlender Bestätigung, dass der Test nicht sicher zugestellt wurde. Prüfe die Gerätehinweise und bei Bedarf die [Apple-Hilfe](https://support.apple.com/de-ch/108781) oder die [Chrome-Hilfe für Android](https://support.google.com/chrome/answer/3220216?hl=de&co=GENIE.Platform%3DAndroid).
+
+### Reparieren und erneut testen
+
+Öffne die Push-Diagnose auf dem betroffenen Smartphone und tippe auf «Reparieren und erneut testen». Ist Push ausgeschaltet, heisst die Schaltfläche «Push aktivieren und testen». Damit aktivierst du auch die tägliche Erinnerung zur angezeigten Uhrzeit.
+
+Die App aktualisiert den Hintergrundempfang, prüft die Anmeldung und erneuert sie bei Bedarf. Sie gleicht Uhrzeit und Tagesabschluss ab und plant automatisch einen Test. Lernstatistik und Serie bleiben erhalten. Schliesse die App nach der Bestätigung. Der Test kommt normalerweise nach etwa 30 Sekunden. Läuft noch die Wartezeit des vorherigen Tests, verschiebt sich der Versand automatisch auf die angezeigte Zeit.
+
+Öffne dieselbe App wieder, um den Empfang zu prüfen. Ohne Internet oder bei gesperrten Mitteilungen folge zuerst den Hinweisen der Diagnose. Die App kann die Freigabe am Smartphone nicht selbst erteilen.

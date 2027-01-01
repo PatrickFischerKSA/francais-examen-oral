@@ -57,7 +57,7 @@ export default {
 export class Device{
  constructor(ctx,env){this.store=ctx.storage;this.env=env;this.ctx=ctx}
  async fetch(req){
-  const {sub,time,zone,done,mute}=await req.json()
+  const {sub,time,zone,done,mute,repair}=await req.json()
   return this.ctx.blockConcurrencyWhile(async()=>{
    const old=await this.store.get('record')
    if(old&&old.sub.keys.auth!==sub.keys.auth)return reply(403)
@@ -74,10 +74,12 @@ export class Device{
     if(!old||old.sub.keys.p256dh!==sub.keys.p256dh)return reply(409)
     const now=Date.now()
     if(old.testAt&&old.testAt>now)return reply(200,{at:old.testAt})
-    if(old.testRequested&&now-old.testRequested<60000)return reply(429)
+    const earliest=(old.testRequested||0)+60000
+    if(now<earliest&&repair!==true)return reply(429)
     old.testState='scheduled'
-    old.testRequested=now
-    old.testAt=now+30000
+    // Delay a repair test until the normal cooldown ends, even with a closed tab.
+    old.testRequested=Math.max(now,earliest)
+    old.testAt=old.testRequested+30000
     old.dailyAt??=await this.store.getAlarm()??next(now,old)
     await this.schedule(old)
     return reply(200,{at:old.testAt})

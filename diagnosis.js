@@ -12,12 +12,12 @@ const diagnosis=(()=>{
  const visibility=apple?'Prüfe die Mitteilungszentrale und ob ein Fokus oder die geplante Übersicht die Meldung zurückhält.':
   android?'Prüfe den Benachrichtigungsverlauf, «Nicht stören» und die Anzeige auf dem Sperrbildschirm.':
   'Prüfe «Nicht stören» und die Mitteilungszentrale.'
- const renew='Entferne das Push-Häkchen, speichere und setze es erneut. Speichere nochmals und starte einen neuen Test.'
+ const renew='Tippe unten auf «Reparieren und erneut testen». Die App prüft deine Anmeldung und erneuert sie bei Bedarf.'
  const hints={
   install:['Vom Home-Bildschirm öffnen','Öffne die Seite in Safari, tippe auf Teilen → Zum Home-Bildschirm und starte Français über das neue Symbol. Aktiviere dort Push.'],
   unsupported:['Push hier nicht verfügbar','Öffne diese HTTPS-Seite in einem aktuellen Browser ausserhalb des privaten Modus. Auf dem iPhone brauchst du mindestens iOS 16.4.'],
   denied:['Mitteilungen blockiert',permissions+' Öffne danach die App erneut und speichere die Push-Einstellungen.'],
-  off:['Push noch nicht eingerichtet','Aktiviere oben beide Häkchen und speichere die Einstellungen. Erlaube die Mitteilungen auf diesem Gerät.'],
+  off:['Push noch nicht eingerichtet','Tippe auf «Push aktivieren und testen» und erlaube die Mitteilungen auf diesem Gerät.'],
   worker:['Empfang im Hintergrund nicht bereit','Lade die Seite online neu und speichere die Push-Einstellungen nochmals. Verwende dieselbe installierte App wie beim Test.'],
   offline:['Gerät offline','Verbinde dich mit WLAN oder mobilen Daten. Sobald du wieder online bist, prüft die Seite erneut.'],
   unreachable:['Status nicht abrufbar','Prüfe die Verbindung, wechsle bei Bedarf zwischen WLAN und mobilen Daten und tippe auf «Erneut prüfen».'],
@@ -51,6 +51,7 @@ const diagnosis=(()=>{
   }
   if(at)box.append(node('small','Testzeit · '+new Date(at).toLocaleString('de-CH')))
   box.dataset.state=code
+  window.dispatchEvent(new Event('diagnosticchange'))
   const ok=['display','opened','ready'].includes(code)
   box.className=ok?'verified':['scheduled','sending','accepted','off'].includes(code)?'waiting':'attention'
   link.hidden=!last||Date.now()-last>86400000||['off','opened','ready'].includes(code)

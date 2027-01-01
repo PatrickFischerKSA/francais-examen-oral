@@ -109,3 +109,31 @@ test('diagnostics distinguish acceptance, expiration, provider and network error
   now+=61000
  }
 })
+
+test('one repair click schedules one retry after cooldown without changing daily reminders',async t=>{
+ const sub={endpoint:'https://web.push.apple.com/test-repair-device',keys:{auth:randomBytes(16).toString('base64url'),p256dh:keys().PUBLIC_KEY}}
+ let now=Date.parse('2026-03-29T16:30Z')
+ const store=new Map()
+ store.put=store.set
+ store.setAlarm=n=>store.next=n
+ const obj=new Device({storage:store,blockConcurrencyWhile:fn=>fn()},keys())
+ t.mock.method(Date,'now',()=>now)
+ const deliveries=t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:201}))
+ const send=(path,repair=false)=>obj.fetch(new Request('https://device/'+path,{method:'POST',body:JSON.stringify({...r,sub,repair,done:'2026-03-29'})}))
+ await send('sync')
+ const daily=store.next
+ const first=(await (await send('test')).json()).at
+ now=first
+ await obj.alarm()
+ assert.equal((await send('test')).status,429)
+ const at=(await (await send('test',true)).json()).at
+ assert.equal(at,first+60000)
+ assert.equal((await (await send('test',true)).json()).at,at)
+ await send('sync')
+ assert.equal(store.next,at)
+ now=at
+ await obj.alarm()
+ assert.equal(deliveries.mock.callCount(),2)
+ assert.equal(store.next,daily)
+ assert.equal(store.get('record').done,'2026-03-29')
+})

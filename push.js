@@ -61,6 +61,14 @@ const phonePush=(()=>{
   })
   return queue
  }
+ async function applicationKey(){
+  const res=await fetch(base+'/key',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)})
+  if(!res.ok)throw Error('key')
+  const {key}=await res.json()
+  if(!/^[a-zA-Z0-9_-]{87}$/.test(key))throw Error('key')
+  const raw=atob(key.replaceAll('-','+').replaceAll('_','/')+'=')
+  return Uint8Array.from(raw,c=>c.charCodeAt(0))
+ }
  async function enable(prefs){
   if(!supported)return false
   const permission=await Notification.requestPermission()
@@ -68,11 +76,8 @@ const phonePush=(()=>{
   const reg=await worker()
   subscription=await reg.pushManager.getSubscription()
   if(!subscription){
-   const res=await fetch(base+'/key',{credentials:'omit',signal:AbortSignal.timeout(15000)})
-   if(!res.ok)throw Error()
-   const {key}=await res.json()
-   const raw=atob(key.replaceAll('-','+').replaceAll('_','/')+'=')
-   subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))})
+   const raw=await applicationKey()
+   subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw})
   }
   localStorage.setItem(localKey,JSON.stringify(subscription.toJSON()))
   return send(prefs,true)
@@ -97,7 +102,7 @@ const phonePush=(()=>{
   }
  }
  async function restore(prefs){
-  if(!read())return
+  if(repairing||!read())return
   if(!prefs.notify||!prefs.enabled||!supported||Notification.permission!=='granted'){
    if(supported)await disable()
    return
@@ -110,14 +115,14 @@ const phonePush=(()=>{
    await send(prefs,true)
   }catch{message('Bitte Push-Einstellungen prüfen.')}
  }
- async function test(){
+ async function test(repair=false){
   if(!supported||Notification.permission!=='granted')throw Error('inactive')
   const reg=await worker()
   const live=await reg.pushManager.getSubscription()
   const sub=read()
   if(!sub||!live||live.toJSON().endpoint!==sub.endpoint)throw Error('inactive')
   await queue
-  const result=await request('/test',{sub})
+  const result=await request('/test',{sub,repair})
   if(!Number.isFinite(result.at))throw Error('missing schedule')
   return result.at
  }
@@ -136,5 +141,58 @@ const phonePush=(()=>{
   const status=await request('/status',{sub})
   return {...status,device:receipt?.at===status.at?receipt?.state:null}
  }
- return {supported,apple,needsInstall,enable,disable,restore,send,test,diagnose,active:()=>!!read(),warning:()=>warning}
+ let repairing=false
+ async function repair(prefs,progress){
+  if(repairing||!supported||!navigator.onLine)throw Error('unavailable')
+  repairing=true
+  try{
+   if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error('permission')
+   await queue
+   progress('Ich prüfe den Versanddienst und aktualisiere den Hintergrundempfang …')
+   const key=await applicationKey()
+   const previous=read()
+   // Verify storage access before making any changes to an existing subscription.
+   localStorage.setItem(localKey+'-probe','1')
+   localStorage.removeItem(localKey+'-probe')
+   await caches.open(tag)
+   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+   if(!reg.active){
+    await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('worker')),15000))])
+   }
+   registration=reg
+   let live=await reg.pushManager.getSubscription()
+   const original=live?.toJSON()
+   if(live){
+    const currentKey=live.options?.applicationServerKey
+    const wrongKey=currentKey&&(!key.every((v,i)=>new Uint8Array(currentKey)[i]===v)||currentKey.byteLength!==key.length)
+    let status
+    try{status=await request('/status',{sub:original})}
+    catch(e){
+     if(e.message==='Push 403')status={state:'invalid'}
+     else if(e.message!=='Push 409')throw e
+    }
+    const expired=live.expirationTime!=null&&live.expirationTime<=Date.now()
+    if(expired||wrongKey||['invalid','rejected'].includes(status?.state)){
+     progress('Ich erneuere die ungültige Push-Anmeldung …')
+     await live.unsubscribe()
+     if(await reg.pushManager.getSubscription())throw Error('unsubscribe')
+     live=null
+    }
+   }
+   if(!live){
+    progress('Ich verbinde dieses Gerät mit dem Versanddienst …')
+    live=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})
+   }
+   const sub=live.toJSON()
+   localStorage.setItem(localKey,JSON.stringify(sub))
+   signature=''
+   progress('Ich gleiche Uhrzeit und Tagesabschluss ab …')
+   if(!await send(prefs,true))throw Error('sync')
+   const stale=new Map([previous,original].filter(Boolean).map(x=>[x.endpoint,x]))
+   stale.delete(sub.endpoint)
+   for(const old of stale.values())await request('/delete',{sub:old}).catch(()=>{})
+   return original?.endpoint===sub.endpoint?'Anmeldung geprüft und abgeglichen.':'Anmeldung erneuert.'
+  }finally{repairing=false}
+ }
+ return {supported,apple,needsInstall,enable,disable,restore,send,test,repair,diagnose,active:()=>!!read(),warning:()=>warning}
 })()

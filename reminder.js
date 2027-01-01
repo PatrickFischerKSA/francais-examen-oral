@@ -18,11 +18,75 @@
   try{localStorage.setItem(key,JSON.stringify(settings));stored=true}catch{stored=false}
  }
  const testButton=by('pushTest'),testStatus=by('pushTestStatus')
- let pendingTest=false,scheduledAt=0
+ let pendingTest=false,scheduledAt=0,repairing=false
+ const repairButton=by('repairPush'),repairInfo=by('repairInfo')
+ function updateRepair(){
+  const state=by('diagnosticResult').dataset.state
+  const blocked=!phonePush.supported||Notification.permission==='denied'
+  const waiting=scheduledAt>Date.now()||state==='scheduled'||state==='sending'
+  repairButton.disabled=blocked||!navigator.onLine||waiting||repairing||pendingTest||by('reminderSave').disabled
+  repairButton.textContent=repairing?'Reparatur läuft …':
+   !settings.notify||!phonePush.active()?'Push aktivieren und testen':'Reparieren und erneut testen'
+ }
+ window.addEventListener('diagnosticchange',updateRepair)
+ window.addEventListener('online',updateRepair)
+ window.addEventListener('offline',updateRepair)
+ function planned(at){
+  scheduledAt=at
+  diagnosis.remember(at)
+  setTimeout(()=>{if(preferences.open)testReady()},Math.max(0,at-Date.now())+250)
+ }
+ repairButton.onclick=async()=>{
+  if(repairButton.disabled||repairing||!time.reportValidity()||!valid(time.value))return
+  const progress=text=>{repairInfo.textContent=text}
+  const next={...settings,time:time.value,enabled:true,notify:true}
+  repairing=true
+  const controls=[enabled,notify,time,by('reminderSave'),by('reminderClose')]
+  controls.forEach(el=>el.disabled=true)
+  updateRepair()
+  testButton.disabled=true
+  progress('Ich prüfe die Berechtigung …')
+  by('reminderResult').textContent=''
+  let synced=false
+  try{
+   const result=await phonePush.repair(next,progress)
+   synced=true
+   settings=next
+   save()
+   enabled.checked=notify.checked=true
+   active?.close();active=null
+   check()
+   progress(result+' Ich plane die Testnachricht …')
+   const at=await phonePush.test(true)
+   planned(at)
+   progress(result+' Neuer Test eingeplant.')
+  }catch(error){
+   if(synced){
+    diagnosis.failed(error)
+    progress('Push ist abgeglichen. Die Testplanung wurde nicht bestätigt. Prüfe die Verbindung und starte den Test erneut.')
+   }else{
+    progress(!navigator.onLine?'Bitte verbinde dich mit dem Internet und versuche es erneut.':
+     Notification.permission!=='granted'?'Bitte erlaube zuerst Mitteilungen auf diesem Gerät.':
+     error.message==='sync'?'Der Abgleich ist noch offen. Prüfe die Verbindung und versuche es erneut.':
+     'Die Reparatur konnte nicht abgeschlossen werden. Prüfe die Verbindung und die Browserberechtigungen und versuche es noch einmal.')
+    diagnosis.run(true)
+   }
+  }finally{
+   repairing=false
+   controls.forEach(el=>el.disabled=false)
+   support()
+   repairInfo.scrollIntoView({block:'nearest'})
+  }
+ }
+ preferences.addEventListener('cancel',e=>{if(repairing)e.preventDefault()})
  function testReady(){
+  updateRepair()
+  if(repairing)return
   const ready=phonePush.supported&&Notification.permission==='granted'&&settings.notify&&phonePush.active()&&enabled.checked&&notify.checked
   testButton.disabled=!ready||pendingTest||by('reminderSave').disabled||scheduledAt>Date.now()
-  if(!ready){
+  if(ready&&scheduledAt>Date.now()&&repairInfo.textContent){
+   testStatus.textContent=''
+  }else if(!ready){
    scheduledAt=0
    testStatus.textContent='Aktiviere zuerst Push auf diesem Gerät und speichere die Einstellungen.'
   }else if(scheduledAt){
@@ -34,14 +98,14 @@
  testButton.onclick=async()=>{
   if(testButton.disabled)return
   pendingTest=true
+  repairInfo.textContent=''
+  updateRepair()
   testButton.disabled=true
   testStatus.textContent='Test wird eingeplant …'
   try{
-   scheduledAt=await phonePush.test()
-   diagnosis.remember(scheduledAt)
+   planned(await phonePush.test())
    pendingTest=false
    testReady()
-   setTimeout(()=>{if(preferences.open)testReady()},Math.max(0,scheduledAt-Date.now())+250)
   }catch(error){
    pendingTest=false
    diagnosis.failed(error)
@@ -71,6 +135,7 @@
   support()
   by('reminderResult').textContent=phonePush.warning()
   by('calendarResult').textContent=''
+  repairInfo.textContent=''
   preferences.showModal()
   diagnosis.run()
   preferences.scrollTop=0
@@ -112,6 +177,7 @@
  by('reminderForm').onsubmit=async event=>{
   event.preventDefault()
   if(!valid(time.value))return
+  repairInfo.textContent=''
   const requested=notify.checked&&enabled.checked&&phonePush.supported
   const button=by('reminderSave')
   button.disabled=true
@@ -141,7 +207,7 @@
    (settings.notify?'Push aktiviert':'Hinweis auf der Seite aktiviert')+' · täglich um '+settings.time+' Uhr.'
  }
  function sync(){
-  if(settings.notify&&phonePush.active())phonePush.send(settings)
+  if(!repairing&&settings.notify&&phonePush.active())phonePush.send(settings)
  }
  by('reminderDismiss').onclick=()=>{
   settings.dismissed=learning.dayOf(new Date());save();check();sync()
