@@ -1,0 +1,42 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {randomBytes,generateKeyPairSync} from 'node:crypto'
+import {Device,next,allowed} from './worker.js'
+
+function keys(){
+ const {x,y,d}=generateKeyPairSync('ec',{namedCurve:'prime256v1'}).privateKey.export({format:'jwk'})
+ return {PUBLIC_KEY:Buffer.concat([Buffer.from([4]),Buffer.from(x,'base64url'),Buffer.from(y,'base64url')]).toString('base64url'),PRIVATE_KEY:d}
+}
+const r={time:'18:00',zone:'Europe/Zurich'}
+test('Swiss local time, including both daylight saving switches and completed days',()=>{
+ for(const [from,expected] of [['2026-03-28T19:00Z','2026-03-29T16:00Z'],['2026-10-24T19:00Z','2026-10-25T17:00Z'],['2026-10-24T11:00Z','2026-10-24T16:00Z']]){
+  assert.equal(next(Date.parse(from),r),Date.parse(expected))
+ }
+ assert.equal(next(Date.parse('2026-10-24T09:00Z'),{...r,done:'2026-10-24'}),Date.parse('2026-10-25T17:00Z'))
+})
+test('only pending days are sent; payload is encrypted; duplicates are skipped',async t=>{
+ const sub={endpoint:'https://web.push.apple.com/example-not-a-real-device',keys:{auth:randomBytes(16).toString('base64url'),p256dh:keys().PUBLIC_KEY}}
+ assert(allowed(sub))
+ const now=Date.parse('2026-03-29T16:00Z')
+ const store=new Map()
+ store.put=store.set
+ store.setAlarm=n=>store.next=n
+ const obj=new Device({storage:store},keys())
+ t.mock.method(Date,'now',()=>now)
+ const spy=t.mock.method(globalThis,'fetch',async(url,options)=>{
+  assert.equal(url,sub.endpoint)
+  assert.equal(options.headers['content-encoding'],'aes128gcm')
+  assert(options.body.byteLength>100)
+  return new Response(null,{status:201})
+ })
+ for(const name of ['mute','sent','done']){
+  store.set('record',{...r,sub,updated:now,[name]:'2026-03-29'})
+  await obj.alarm()
+  assert.equal(spy.mock.callCount(),0)
+ }
+ store.set('record',{...r,sub,updated:now})
+ await obj.alarm()
+ await obj.alarm()
+ assert.equal(spy.mock.callCount(),1)
+ assert.equal(store.next,Date.parse('2026-03-30T16:00Z'))
+})

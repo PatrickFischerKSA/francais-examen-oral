@@ -1,4 +1,5 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Français · Examen oral</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#193953">
 <link rel="stylesheet" href="style.css">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></symbol>
@@ -99,15 +100,16 @@
 <label class="bar" for="reminderTime">Uhrzeit vor Ort<input id="reminderTime" type="time" required value="18:00"></label>
 <label><input type="checkbox" id="reminderEnabled">Auf der Seite erinnern</label>
 <p>Wenn dein Training noch offen ist, erscheint ab dieser Uhrzeit ein Hinweis. Nach dem Training hast du für heute Ruhe.</p>
-<label><input type="checkbox" id="reminderNotify">Auch als Browsermitteilung</label>
+<label><input type="checkbox" id="reminderNotify">Push auch bei geschlossener Seite</label>
 <p id="reminderSupport"></p>
+<p id="pushPrivacy">Mit Push erhält der Versanddienst bei Cloudflare die Push-Adresse mit Geräteschlüsseln, Uhrzeit, Zeitzone und das Datum des letzten Tagesabschlusses oder Ausblendens. Übe im selben Browser oder in derselben installierten App. Aufnahmen und Antworten bleiben auf dem Gerät.</p>
 <button id="reminderSave" type="submit">Einstellungen speichern</button>
 <p id="reminderResult" role="status"></p>
 </form>
-<h3>Auch bei geschlossener Seite</h3>
+<h3>Optionaler Kalendertermin</h3>
 <p>Lade den täglichen Termin mit Trainingslink herunter. Öffne die Datei im Kalender und prüfe, ob die Erinnerung zum Terminbeginn aktiviert ist.</p>
 <button id="reminderCalendar">Kalenderdatei laden (.ics)</button>
 <p id="calendarResult" role="status"></p>
 <p>Der Kalender erinnert täglich, auch wenn du schon geübt hast. Ändere oder lösche den importierten Termin direkt im Kalender.</p>
 </dialog>
-<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="stats.js"></script><script src="app.js"></script><script src="streak.js"></script><script src="daily.js"></script><script src="reminder.js"></script></html>
+<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="stats.js"></script><script src="app.js"></script><script src="streak.js"></script><script src="daily.js"></script><script src="push.js"></script><script src="reminder.js"></script></html>

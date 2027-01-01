@@ -18,18 +18,21 @@
   try{localStorage.setItem(key,JSON.stringify(settings));stored=true}catch{stored=false}
  }
  function support(){
-  const blocked=!supported||Notification.permission==='denied'
+  const blocked=!phonePush.supported||Notification.permission==='denied'
   notify.disabled=!enabled.checked||blocked
   if(notify.disabled)notify.checked=false
-  by('reminderSupport').textContent=blocked?'Browsermitteilungen sind hier nicht verfügbar oder blockiert. Nutze den Kalender für Erinnerungen ausserhalb der Seite.':'Dafür braucht die Seite deine Erlaubnis und einen offenen Tab. Im Hintergrund kann sich die Mitteilung verzögern.'
+  by('reminderSupport').textContent=phonePush.needsInstall?
+   'Auf dem iPhone ab iOS 16.4 zuerst in Safari über Teilen → Zum Home-Bildschirm installieren. Öffne dann das neue Symbol und aktiviere Push in der App.':
+   blocked?'Push ist blockiert oder wird hier nicht unterstützt. Prüfe die Mitteilungseinstellungen.':
+   'Auf diesem Gerät nur für offene Trainingstage. Beim Speichern bitte Mitteilungen erlauben. Zum Abmelden Häkchen entfernen und speichern.'
  }
  function open(){
   read()
   time.value=settings.time
   enabled.checked=settings.enabled
-  notify.checked=settings.notify
+  notify.checked=settings.notify&&phonePush.active()
   support()
-  by('reminderResult').textContent=''
+  by('reminderResult').textContent=phonePush.warning()
   by('calendarResult').textContent=''
   preferences.showModal()
   preferences.scrollTop=0
@@ -53,7 +56,7 @@
   }
   const body=current?'Heute noch fünf Minuten für deinen '+(current+1)+'. Tag in Folge.':'Dein 5-Minuten-Training wartet auf dich.'
   by('reminderText').textContent=body
-  if(busy||training||preferences.open||!settings.notify||!supported||Notification.permission!=='granted'||settings.sent===today)return
+  if(phonePush.active()||busy||training||preferences.open||!settings.notify||!supported||Notification.permission!=='granted'||settings.sent===today)return
   try{
    active=new Notification('Français · On y va ?', {body,tag,lang:'de'})
    active.onclick=()=>{window.focus();active?.close();start()}
@@ -71,25 +74,36 @@
  by('reminderForm').onsubmit=async event=>{
   event.preventDefault()
   if(!valid(time.value))return
-  const requested=notify.checked&&enabled.checked&&supported
-  let granted=false
-  if(requested){
-   try{granted=(await Notification.requestPermission())==='granted'}catch{}
-  }
-  read()
-  if(settings.time!==time.value||!settings.enabled)delete settings.dismissed
-  Object.assign(settings,{time:time.value,enabled:enabled.checked,notify:granted})
-  if(!granted||!settings.enabled){active?.close();active=null}
+  const requested=notify.checked&&enabled.checked&&phonePush.supported
+  const button=by('reminderSave')
+  button.disabled=true
+  by('reminderResult').textContent='Speichere …'
+  const next={...settings,enabled:enabled.checked,time:time.value,notify:false}
+  if(next.time!==settings.time||!settings.enabled)delete next.dismissed
+  let ok=false
+  try{
+   if(requested){
+    ok=await phonePush.enable(next)
+    next.notify=phonePush.active()
+   }else ok=await phonePush.disable()
+  }catch{ok=false}
+  finally{button.disabled=false}
+  active?.close();active=null
+  settings=next
   save()
-  notify.checked=granted
+  notify.checked=settings.notify
   support()
   check()
   by('reminderResult').textContent=!stored?'Speichern blockiert. Die Einstellung gilt nur bis zum Neuladen.':
-   !settings.enabled?'Erinnerung auf dieser Seite und im Browser ausgeschaltet.':
-   'Gespeichert · täglich um '+settings.time+' Uhr.'+(requested&&!granted?' Ohne Browsermitteilung.':'')
+   !ok?phonePush.warning()||'Push konnte nicht eingerichtet werden. Prüfe Verbindung und Mitteilungsberechtigung.':
+   !settings.enabled?'Erinnerungen ausgeschaltet.':
+   (settings.notify?'Push aktiviert':'Hinweis auf der Seite aktiviert')+' · täglich um '+settings.time+' Uhr.'
+ }
+ function sync(){
+  if(settings.notify&&phonePush.active())phonePush.send(settings)
  }
  by('reminderDismiss').onclick=()=>{
-  settings.dismissed=learning.dayOf(new Date());save();check()
+  settings.dismissed=learning.dayOf(new Date());save();check();sync()
  }
  by('reminderStart').onclick=start
  // A floating local DTSTART keeps the chosen wall-clock time across seasonal changes.
@@ -129,9 +143,12 @@
  }
  addEventListener('hashchange',followLink)
  addEventListener('storage',e=>{if(!e.key||e.key===key)read();check()})
- addEventListener('dailyrefresh',check)
+ addEventListener('dailyrefresh',()=>{check();sync()})
+ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='open-daily-training')start()})
+ addEventListener('online',()=>phonePush.restore(settings))
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){read();check()}})
  for(const modal of document.querySelectorAll('dialog'))modal.addEventListener('close',check)
- read();followLink();check()
+ read();followLink();check();phonePush.restore(settings)
  setInterval(check,15000)
+ setInterval(sync,60000)
 })()

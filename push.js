@@ -1,0 +1,114 @@
+const phonePush=(()=>{
+ const base='https://francais-examen-oral-push.patrick-fischer.workers.dev'
+ const tag='francais-examen-oral-daily'
+ const localKey=tag+'-subscription'
+ const stateURL=new URL('reminder-state',location.href)
+ const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+ const needsInstall=apple&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)
+ const supported=!needsInstall&&isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&'caches' in window
+ let registration,subscription,signature='',queue=Promise.resolve(),warning=''
+ function read(){
+  try{return JSON.parse(localStorage.getItem(localKey))}catch{return null}
+ }
+ function message(text){
+  warning=text
+  if(text)by('reminderResult').textContent=text
+ }
+ async function worker(){
+  if(!registration){
+   await navigator.serviceWorker.register('./sw.js',{scope:'./'})
+   registration=await navigator.serviceWorker.ready
+  }
+  return registration
+ }
+ async function request(path,data){
+  const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(data),credentials:'omit',keepalive:true,signal:AbortSignal.timeout(16000)})
+  if(!res.ok)throw Error('Push '+res.status)
+  return res.json()
+ }
+ async function remember(state){
+  const cache=await caches.open(tag)
+  const prior=await cache.match(stateURL)
+  const old=prior&&await prior.json()
+  await cache.put(stateURL,Response.json({...state,shown:old?.shown}))
+  const {today}=streak.status()
+  if(!state.active||state.done===today||state.mute===today){
+   const reg=await navigator.serviceWorker.getRegistration('./')
+   if(reg)for(const note of await reg.getNotifications({tag}))note.close()
+  }
+ }
+ function send(prefs,force=false){
+  const sub=read()
+  if(!sub)return Promise.resolve(false)
+  const {today,done}=streak.status()
+  const data={time:prefs.time,zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+   done:done?today:'',mute:prefs.dismissed===today||prefs.sent===today?today:''}
+  const key=JSON.stringify([today,data])
+  if(!force&&signature===key)return queue
+  signature=key
+  queue=queue.then(async()=>{
+   try{
+    await remember({active:true,...data})
+    await request('/sync',{...data,sub})
+    message('')
+    return true
+   }catch{
+    signature=''
+    message('Push-Abgleich ausstehend. Öffne die Seite bei aktiver Verbindung erneut.')
+    return false
+   }
+  })
+  return queue
+ }
+ async function enable(prefs){
+  if(!supported)return false
+  const permission=await Notification.requestPermission()
+  if(permission!=='granted')return false
+  const reg=await worker()
+  subscription=await reg.pushManager.getSubscription()
+  if(!subscription){
+   const res=await fetch(base+'/key',{credentials:'omit',signal:AbortSignal.timeout(15000)})
+   if(!res.ok)throw Error()
+   const {key}=await res.json()
+   const raw=atob(key.replaceAll('-','+').replaceAll('_','/')+'=')
+   subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))})
+  }
+  localStorage.setItem(localKey,JSON.stringify(subscription.toJSON()))
+  return send(prefs,true)
+ }
+ async function disable(){
+  const sub=read()
+  if(!sub)return true
+  signature=''
+  await queue
+  await remember({active:false})
+  try{
+   await request('/delete',{sub})
+   const reg=await navigator.serviceWorker.getRegistration('./')
+   const live=await reg?.pushManager?.getSubscription()
+   if(live)await live.unsubscribe()
+   localStorage.removeItem(localKey)
+   message('')
+   return true
+  }catch{
+   message('Abmeldung ausstehend. Bitte online nochmals speichern.')
+   return false
+  }
+ }
+ async function restore(prefs){
+  if(!read())return
+  if(!prefs.notify||!prefs.enabled||!supported||Notification.permission!=='granted'){
+   if(supported)await disable()
+   return
+  }
+  try{
+   const reg=await worker()
+   const live=await reg.pushManager.getSubscription()
+   if(!live){message('Bitte Push erneut aktivieren.');return}
+   localStorage.setItem(localKey,JSON.stringify(live.toJSON()))
+   await send(prefs,true)
+  }catch{message('Bitte Push-Einstellungen prüfen.')}
+ }
+ return {supported,needsInstall,enable,disable,restore,send,active:()=>!!read(),warning:()=>warning}
+})()
