@@ -54,7 +54,7 @@ function update(){
  by('count').textContent=count+' / 5'
  by('progress').textContent=rounds.filter(r=>r.done).length+' / 5 geübt'
  by('done').disabled=count!==5||busy
- for(const id of ['topics','draw','reset','listen','openStats','dailyOpen'])by(id).disabled=busy
+ for(const id of ['topics','draw','reset','listen','openStats','dailyOpen','streakOpen'])by(id).disabled=busy
 }
 function questions(){
  $('ol').innerHTML=topics[index].slice(3).map(line=>{

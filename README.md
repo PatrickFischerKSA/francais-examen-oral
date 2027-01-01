@@ -71,3 +71,12 @@ Auf der Startseite oder in der Lernstatistik öffnet sich der Tagesplan. Er verw
 - Jede Minute wechselt der Ziellaut automatisch. Während der Mikrofonfreigabe und Auswertung pausiert der Timer. Eine angefangene Aufnahme darf zu Ende gesprochen werden. Die tatsächliche Dauer kann deshalb über fünf Minuten liegen.
 - «Pause», «Später weiter» oder der Wechsel in einen anderen Tab unterbrechen das Training. Der Tagesplan, die Restzeit und die Anzahl der Ergebnisse pro Minute bleiben im Browser gespeichert. Die Uhrzeit des Geräts bestimmt den Kalendertag.
 - Jeder eindeutige Versuch aktualisiert die Lernstatistik sofort. Die Auswahl bleibt in der laufenden Runde konstant. Am Folgetag oder beim Start einer weiteren Runde werden die Laute neu ausgewählt. «Statistik löschen» entfernt auch den gespeicherten Tagesplan.
+
+## Trainingsserie und Abzeichen
+
+Der Stern auf der Startseite und der Eintrag in der Lernstatistik öffnen die persönliche Serie. Die Übersicht zeigt die vergangenen sieben Kalendertage, die aktuelle Serie, den Rekord und die bereits freigeschalteten Abzeichen.
+
+- Ein Tag zählt nach fünf Trainingsminuten und mindestens einem Sprechversuch, auch wenn die Bewertung offen bleibt. Es zählt der lokale Abschlusstag. Mehrere Runden am selben Tag zählen einmal.
+- Bis zum Ende des heutigen Tages kann die Serie von gestern fortgesetzt werden. Nach einem ausgelassenen Kalendertag beginnt eine neue Serie. Rekord und Abzeichen bleiben erhalten.
+- Nach 1, 3, 7, 14, 30, 60 und 100 aufeinanderfolgenden Tagen wird jeweils ein Abzeichen freigeschaltet.
+- Gespeichert werden nur die Abschlusstage im aktuellen Browserprofil. Das letzte noch gespeicherte vollständige Tagestraining wird übernommen. Ältere Einzelbewertungen belegen keine vollständigen Trainingstage. «Statistik löschen» entfernt auch die Serie und Abzeichen.

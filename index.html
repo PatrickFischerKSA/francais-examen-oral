@@ -9,6 +9,7 @@
 <main><section id="hero"><div><small id="label"></small><h1 lang="fr"></h1><p id="prompt" lang="fr"></p><button id="draw"><svg><use href="#shuffle"/></svg>Neues Thema</button></div></section>
 <section id="dailyCard">
 <div><small>TÄGLICHES LAUTTRAINING</small><h2 id="dailyHeadline">5 Minuten für deine Aussprache</h2><div id="dailyHint"></div></div>
+<button id="streakOpen" aria-haspopup="dialog" aria-label="Trainingsserie und Abzeichen ansehen"><span class="streakStar" aria-hidden="true">★</span><span><b id="streakCount"></b><span id="streakGoal"></span></span></button>
 <button id="dailyOpen" aria-haspopup="dialog">Training starten →</button>
 </section>
 <article><section class="paper"><div class="bar"><h2>Meine fünf Sätze</h2><strong id="count"></strong></div>
@@ -57,7 +58,7 @@
 <div class="bar"><small>MEINE AUSSPRACHE</small><button id="closeStats" aria-label="Statistik schliessen">✕</button></div>
 <h2 id="statsTitle">Meine Lernstatistik</h2>
 <p id="storageNote"></p>
-<div id="totals"></div><button id="statsDaily">Zum 5-Minuten-Training →</button>
+<div id="totals"></div><button id="statsStreak" aria-haspopup="dialog"></button><button id="statsDaily">Zum 5-Minuten-Training →</button>
 <div id="week"></div>
 <details id="criteria"><summary>Wie wird mein Lernstand berechnet?</summary>
 <p>In jeder Aufnahme zählt ein Laut einmal. Sobald er an einer Stelle orange ist, zählt er als Übungshinweis. Sonst zählt ein grüner Treffer. Graue Stellen bleiben unbewertet.</p>
@@ -70,7 +71,20 @@
 <dialog id="daily" aria-labelledby="dailyTitle">
 <div class="bar"><small>DEIN TAGESTRAINING</small><button id="dailyClose" aria-label="Tagestraining schliessen">✕</button></div>
 <h2 id="dailyTitle"></h2>
-<p id="dailyIntro"></p><div id="dailyPlan"></div>
+<div id="dailyReward" hidden></div><p id="dailyIntro"></p><div id="dailyPlan"></div>
 <p id="dailyNote"></p><div class="bar"><button id="dailyBack">Zurück</button><button id="dailyStart"></button></div>
 </dialog>
-<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="stats.js"></script><script src="app.js"></script><script src="daily.js"></script></html>
+<dialog id="series" aria-labelledby="seriesTitle">
+<div class="bar"><small>MEIN TAGESTRAINING</small><button id="seriesClose" aria-label="Trainingsserie schliessen">✕</button></div>
+<h2 id="seriesTitle">Meine Trainingsserie</h2>
+<div id="seriesNumbers"></div>
+<div id="seriesWeek"></div>
+<p id="seriesMessage"></p>
+<h3>Meine Abzeichen</h3>
+<progress id="seriesProgress" aria-label="Fortschritt bis zum nächsten Abzeichen"></progress>
+<div id="seriesNext"></div>
+<div id="medals"></div>
+<p id="seriesRule">Fünf Minuten mit mindestens einem Sprechversuch zählen einmal pro Kalendertag. Ein freier Tag unterbricht die Serie. Dein Rekord und deine Abzeichen bleiben in diesem Browser erhalten.</p>
+<div class="bar"><button id="seriesBack">Zurück</button><button id="seriesTrain">Zum Training →</button></div>
+</dialog>
+<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="stats.js"></script><script src="app.js"></script><script src="streak.js"></script><script src="daily.js"></script></html>

@@ -43,6 +43,7 @@ const dailyTraining=(()=>{
  function refresh(){
   if(interval)return
   load()
+  streak.render()
   const view=session||build(),done=view.elapsed>=300000
   by('dailyHeadline').textContent=done?'Deine fünf Minuten sind vorbei':session?'Noch '+clock(remaining())+' Minuten':'5 Minuten für deine Aussprache'
   by('dailyHint').textContent=(view.first?'Einstieg':'Deine Auswahl')+' · '+symbols([...new Set(view.plan.map(x=>x.p))])
@@ -55,6 +56,7 @@ const dailyTraining=(()=>{
   load()
   const view=session||build(),done=view.elapsed>=300000
   const tries=view.plan.reduce((n,x)=>n+x.ok+x.practice+x.skip,0)
+  streak.feedback(view)
   by('dailyTitle').textContent=done?'Dein Ergebnis':session?'Weiter mit '+clock(remaining()):'Deine fünf Minuten'
   by('dailyIntro').textContent=done?(tries?(tries===1?'Du hast einen Sprechversuch gemacht.':'Du hast '+tries+' Sprechversuche gemacht.')+' Offene Versuche zählen nicht für deinen Lernstand.':'Du hast noch nichts nachgesprochen. Starte eine neue Runde für eine Bewertung.'):
    view.first?'Für deine erste Runde beginnen wir mit fünf französischen Vokalen. Deine Ergebnisse bestimmen die nächste Auswahl.':
@@ -71,7 +73,7 @@ const dailyTraining=(()=>{
    list.append(row)
   })
   const retry=[...new Set(view.plan.filter(x=>x.practice>0).map(x=>x.p))]
-  by('dailyNote').textContent=(done?(retry.length?'Zum Wiederholen · '+symbols(retry)+'. ':'')+'Die nächste Runde berücksichtigt deine neuen Ergebnisse.':'Hör zu und sprich nach. Der Laut wechselt jede Minute automatisch. Während der Auswertung pausiert die Uhr. Beim ersten Mal lädt die Lautanalyse rund 140 MB.')+(!persistent?' Der Browser kann deinen Zeitstand nicht speichern.':'')
+  by('dailyNote').textContent=(done?(retry.length?'Zum Wiederholen · '+symbols(retry)+'. ':'')+'Die nächste Runde berücksichtigt deine neuen Ergebnisse.':'Für deine Serie zählen fünf Minuten mit mindestens einem Sprechversuch. Der Laut wechselt jede Minute automatisch. Während der Auswertung pausiert die Uhr. Beim ersten Mal lädt die Lautanalyse rund 140 MB.')+(!persistent?' Der Browser kann deinen Zeitstand nicht speichern.':'')
   by('dailyStart').textContent=done?'Neue Runde →':session?'Fortsetzen →':'5 Minuten starten →'
   by('dailyStart').onclick=()=>{
    if(view.date!==today()){preview();return}
@@ -107,6 +109,8 @@ const dailyTraining=(()=>{
   const boundary=(n+1)*60000
   session.elapsed=Math.min(boundary-(mode==='record'?1:0),session.elapsed+delta)
   if(remaining()<=0){
+   session.date=today()
+   streak.complete(session)
    closeTrainer()
    preview()
    return
@@ -133,7 +137,8 @@ const dailyTraining=(()=>{
  function clearSaved(){
   try{localStorage.removeItem(storageKey)}catch{persistent=false}
  }
- function reset(){session=null;clearSaved();refresh()}
+ function reset(){session=null;clearSaved();streak.reset();refresh()}
+ by('seriesTrain').onclick=()=>{by('series').close();preview()}
  by('statsDaily').onclick=by('dailyOpen').onclick=preview
  by('dailyBack').onclick=by('dailyClose').onclick=()=>by('daily').close()
  by('dailyPause').onclick=()=>{closeTrainer();preview()}
@@ -143,6 +148,9 @@ const dailyTraining=(()=>{
  })
  window.addEventListener('pagehide',()=>{if(training?.daily)closeTrainer()})
  window.addEventListener('pageshow',refresh)
+ let shownDate=today()
+ setInterval(()=>{if(!interval&&shownDate!==today()){shownDate=today();refresh();if(by('daily').open)preview()}},15000)
+ try{streak.complete(JSON.parse(localStorage.getItem(storageKey)))}catch{}
  refresh()
  return {refresh,leave,reset,result,mode(value){mode=value;stamp=performance.now();paint()}}
 })()

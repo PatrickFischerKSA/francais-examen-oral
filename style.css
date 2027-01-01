@@ -117,3 +117,28 @@ dialog{width:560px;max-width:94%;max-height:90dvh}.entry{padding:10px 0;border-t
 #dailyNote{margin:14px 0}
 #dailyPause{background:white;padding:8px 11px}
 @media(max-width:630px){#dailyCard{align-items:stretch;flex-direction:column;padding:16px}#dailyCard h2{font-size:21px}#daily h2{font-size:23px}}
+#streakOpen,#statsStreak{background:#fffaf0;color:#774411;border:1px solid #efd6a7;text-align:left}
+#streakOpen{margin-left:auto;gap:9px}
+.streakStar{font-size:25px;color:#c5750b}
+#streakGoal{display:block;font-size:12px;font-weight:500;margin-top:3px}
+#statsStreak{width:100%;margin-top:12px}
+#series{width:540px}
+#seriesNumbers,#medals,#seriesWeek{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:14px 0;font-size:14px}
+#seriesNumbers>div,#medals>div{background:#f1f4f6;border-radius:14px;padding:12px 3px}
+#seriesNumbers b{display:block;font:700 28px Georgia}
+#seriesNumbers>div:first-child,#dailyReward{background:#dcf3e9;color:#165e54}
+#seriesWeek{grid-template-columns:repeat(7,1fr);gap:3px;font-size:12px}
+#seriesWeek b{display:grid;place-items:center;width:32px;height:32px;margin:5px auto;border-radius:50%;background:#edf2f6}
+#seriesWeek .earned b{background:#17635e;color:white}
+#seriesWeek>div:last-child b{outline:2px solid #d18c39;outline-offset:1px}
+#medals span{display:block;font-size:25px;filter:grayscale(1);opacity:.55}
+#medals .earned{background:#fff1d4;color:#754519}
+#medals .earned span{filter:none;opacity:1}
+#medals small{letter-spacing:0;color:inherit;font-weight:500}
+#seriesProgress{accent-color:#17635e;width:100%}
+#seriesNext,#dailyReward{font-size:14px}
+#dailyReward{padding:12px;margin:12px 0;border-radius:12px}
+#dailyReward button{background:white;margin-top:8px}
+#seriesTrain{background:#193953;color:white}
+@media(max-width:835px){#dailyCard{flex-wrap:wrap}#dailyCard>div{width:100%}#streakOpen{margin:0}#dailyOpen{flex:1}}
+@media(max-width:510px){#series{padding:16px}#medals{grid-template-columns:repeat(2,1fr)}#seriesNumbers{font-size:12px}#seriesWeek b{width:28px;height:28px}}

@@ -123,7 +123,7 @@ const learning=(()=>{
    card.append(node('b',count),node('span',label))
    by('totals').append(card)
   }
-  by('eraseStats').hidden=!records.length
+  by('eraseStats').hidden=!records.length&&!streak.hasDays()
   by('week').hidden=!days.size
   if(days.size){
    drawWeek(days)
@@ -153,7 +153,7 @@ const learning=(()=>{
   }
   by('closeStats').onclick=by('statsBack').onclick=()=>by('stats').close()
   by('eraseStats').onclick=()=>{
-   if(!confirm('Alle bisherigen Lautbewertungen in diesem Browser löschen? Deine Antworten und abgeschlossenen Themen bleiben erhalten.'))return
+   if(!confirm('Alle Lautbewertungen, Tagespläne, Trainingsserien und Abzeichen in diesem Browser löschen? Deine Antworten und abgeschlossenen Themen bleiben erhalten.'))return
    try{localStorage.removeItem(key);available=true}catch{available=false}
    records=[];dailyTraining.reset();render()
   }
