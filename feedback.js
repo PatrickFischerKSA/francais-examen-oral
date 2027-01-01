@@ -46,7 +46,7 @@ function loadVoice(){
    tag.src='vendor/vosk.js';tag.onload=resolve;tag.onerror=reject
    document.head.append(tag)
   })
-  modelPromise=script.then(()=>Vosk.createModel('vendor/fr-022.tar.gz',-1))
+  modelPromise=script.then(()=>Vosk.createModel(new URL('vendor/fr-022.tar.gz',document.baseURI).href,-1))
    .catch(e=>{modelPromise=null;throw e})
  }
  return modelPromise
