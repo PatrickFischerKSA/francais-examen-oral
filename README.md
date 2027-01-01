@@ -122,3 +122,13 @@ Bei einem fehlenden Empfang öffne die App nach rund einer Minute erneut. Drei M
 Die App aktualisiert den Hintergrundempfang, prüft die Anmeldung und erneuert sie bei Bedarf. Sie gleicht Uhrzeit und Tagesabschluss ab und plant automatisch einen Test. Lernstatistik und Serie bleiben erhalten. Schliesse die App nach der Bestätigung. Der Test kommt normalerweise nach etwa 30 Sekunden. Läuft noch die Wartezeit des vorherigen Tests, verschiebt sich der Versand automatisch auf die angezeigte Zeit.
 
 Öffne dieselbe App wieder, um den Empfang zu prüfen. Ohne Internet oder bei gesperrten Mitteilungen folge zuerst den Hinweisen der Diagnose. Die App kann die Freigabe am Smartphone nicht selbst erteilen.
+
+### Automatische Hintergrundprüfung
+
+Bei aktiviertem Push und erteilten Mitteilungsrechten prüft die App die Anmeldung beim Start, nach der Rückkehr ins Netz, beim Zurückkehren zur Seite und im laufenden Betrieb etwa alle 15 Minuten. Kurze Wechsel zwischen Apps lösen höchstens alle fünf Minuten eine Prüfung aus. In der Push-Diagnose steht das Ergebnis der letzten Prüfung der geöffneten Seite. Die Prüfung verschickt keine Testnachricht und fordert keine Berechtigung an.
+
+Bei geschlossener Seite nutzt der Service Worker verfügbare Browserereignisse für Anmeldungswechsel, ausstehende Abgleiche und regelmässige Prüfungen (angefragter Mindestabstand zwölf Stunden). Ob und wann diese Ereignisse stattfinden, entscheidet das Gerät. Der lokale Cache enthält dafür auch die Push-Anmeldung und den Zeitpunkt des letzten Abgleichs der Seite. Nach 90 Tagen ohne solchen Abgleich ruht die automatische Hintergrundprüfung. Bei der nächsten Nutzung prüft die App wieder.
+
+Fehlende oder nachweislich ungültige Anmeldungen werden nach Möglichkeit erneuert. Die App gleicht Erinnerungszeit, Zeitzone, Tagesabschluss und Ausblendung ab. Bei vorübergehenden Versandfehlern versucht der Server die Tageserinnerung am selben Tag bis zu zweimal erneut, normalerweise nach einer und dann fünf Minuten. Ein zwischenzeitlich gemeldeter Abschluss oder das Ausblenden stoppt die Wiederholung. Bei einer abgelaufenen Adresse löscht der Dienst die Anmeldedaten und hinterlegt für 24 Stunden lediglich eine Sperrfrist im zugehörigen Geräteobjekt. Dadurch erkennt die App, dass eine neue Adresse nötig ist.
+
+Mitteilungsrechte, Fokusmodus und die tatsächliche Sichtbarkeit eines Banners kann die automatische Prüfung nicht ändern oder verifizieren. Für einen echten Versandtest bleibt «Reparieren und erneut testen» verfügbar.

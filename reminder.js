@@ -159,7 +159,7 @@
   }
   const body=current?'Heute noch fünf Minuten für deinen '+(current+1)+'. Tag in Folge.':'Dein 5-Minuten-Training wartet auf dich.'
   by('reminderText').textContent=body
-  if(phonePush.active()||busy||training||preferences.open||!settings.notify||!supported||Notification.permission!=='granted'||settings.sent===today)return
+  if(phonePush.supported||phonePush.active()||busy||training||preferences.open||!settings.notify||!supported||Notification.permission!=='granted'||settings.sent===today)return
   try{
    active=new Notification('Français · On y va ?', {body,tag,lang:'de'})
    active.onclick=()=>{window.focus();active?.close();start()}
@@ -196,6 +196,7 @@
   active?.close();active=null
   settings=next
   save()
+  by('pushHealth').textContent=''
   if(!requested&&ok)diagnosis.remember(0)
   else diagnosis.run(true)
   notify.checked=settings.notify
@@ -207,7 +208,7 @@
    (settings.notify?'Push aktiviert':'Hinweis auf der Seite aktiviert')+' · täglich um '+settings.time+' Uhr.'
  }
  function sync(){
-  if(!repairing&&settings.notify&&phonePush.active())phonePush.send(settings)
+  if(!repairing&&settings.enabled&&settings.notify&&phonePush.supported&&Notification.permission==='granted'&&phonePush.active())phonePush.send(settings)
  }
  by('reminderDismiss').onclick=()=>{
   settings.dismissed=learning.dayOf(new Date());save();check();sync()
@@ -257,8 +258,17 @@
  addEventListener('storage',e=>{if(!e.key||e.key===key)read();check()})
  addEventListener('dailyrefresh',()=>{check();sync()})
  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='open-daily-training')start();if(e.data==='open-reminder'&&!busy&&!training&&!preferences.open)open()})
- addEventListener('online',()=>phonePush.restore(settings))
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){read();check()}})
+ async function maintain(force=false){
+  if(repairing||pendingTest||by('reminderSave').disabled)return
+  read()
+  await phonePush.restore(settings,force)
+  if(preferences.open&&!repairing){testReady();diagnosis.run()}
+ }
+ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='push-refreshed')maintain(true)})
+ addEventListener('online',()=>maintain(true))
+ addEventListener('pageshow',event=>{if(event.persisted)maintain()})
+ setInterval(()=>maintain(),15*60000)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){read();check();maintain()}})
  for(const modal of document.querySelectorAll('dialog'))modal.addEventListener('close',check)
  read();followLink();check();phonePush.restore(settings).finally(()=>diagnosis.run())
  setInterval(check,15000)

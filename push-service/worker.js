@@ -66,6 +66,8 @@ export class Device{
     await this.store.deleteAll()
     return reply(200,{deleted:true})
    }
+   // A short-lived marker prevents a stale client from restoring a dead endpoint.
+   if(!old&&await this.store.get('invalidUntil')>Date.now())return reply(410)
    if(new URL(req.url).pathname==='/status'){
     if(!old||old.sub.keys.p256dh!==sub.keys.p256dh)return reply(409)
     return reply(200,{at:old.testRequested?old.testRequested+30000:null,state:old.testState||'unknown'})
@@ -86,7 +88,9 @@ export class Device{
    }
    const now=Date.now(),{day}=local(now,zone)
    const r={...old,sub,time,zone,updated:now,sent:old?.sent||'',done:done===day?day:old?.done||'',mute:mute===day?day:old?.mute||''}
-   r.dailyAt=next(now,r)
+   const retry=r.retryDay===day&&time===old.time&&zone===old.zone&&![r.done,r.mute,r.sent].includes(day)
+   if(!retry){delete r.retryDay;delete r.attempts}
+   r.dailyAt=retry?Math.max(now+1000,old.dailyAt):next(now,r)
    await this.schedule(r)
    return reply(200,{next:r.dailyAt})
   })
@@ -106,7 +110,7 @@ export class Device{
  }
  async alarm(){
   const r=await this.store.get('record')
-  if(!r)return
+  if(!r){if(await this.store.get('invalidUntil')<=Date.now())await this.store.deleteAll();return}
   const now=Date.now(),{day,time}=local(now,r.zone)
   if(now-r.updated>90*86400000)return this.store.deleteAll()
   if(r.testAt&&r.testAt<=now){
@@ -138,12 +142,32 @@ export class Device{
    if(!r.dailyAt||r.dailyAt<=now)r.dailyAt=next(now,r)
    return this.schedule(r)
   }
-  const response=await this.deliver(r,{day,expires:now+600000},'francais-daily',600)
+  let response
+  try{response=await this.deliver(r,{day,expires:now+600000},'francais-daily',600)}
+  catch{response={status:503}}
   if(!response)return
   const latest=await this.store.get('record')
   if(!latest||latest.updated!==r.updated)return
-  if([404,410].includes(response.status))return this.store.deleteAll()
-  if(response.status>=500||response.status===429)throw Error('Push service temporarily unavailable')
+  if([404,410].includes(response.status)){
+   await this.store.deleteAll()
+   const until=now+86400000
+   await this.store.put('invalidUntil',until)
+   return this.store.setAlarm(until)
+  }
+  const attempts=latest.retryDay===day?latest.attempts:0
+  delete latest.retryDay
+  delete latest.attempts
+  if((response.status>=500||response.status===429)&&attempts<2){
+   const wait=response.headers?.get('Retry-After')
+   const delay=wait?(Number(wait)*1000||Date.parse(wait)-now):0
+   const retryAt=now+Math.max(attempts?300000:60000,delay||0)
+   if(retryAt<=now+600000&&local(retryAt,r.zone).day===day){
+    latest.dailyAt=retryAt
+    latest.retryDay=day
+    latest.attempts=attempts+1
+    return this.schedule(latest)
+   }
+  }
   if(response.ok)latest.sent=day
   latest.dailyAt=next(Date.now(),latest)
   await this.schedule(latest)

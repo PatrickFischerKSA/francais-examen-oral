@@ -1,3 +1,4 @@
+importScripts('./maintenance.js')
 const tag='francais-examen-oral-daily'
 const app=new URL('./',self.location.href)
 const stateURL=new URL('reminder-state',app)
@@ -53,4 +54,38 @@ self.addEventListener('notificationclick',event=>{
   await tab.focus()
   tab.postMessage(test?'open-reminder':'open-daily-training')
  })())
+})
+
+// Best effort only. The browser decides when a closed app may run.
+async function checkBackground(){
+ const {exclusive,inspect,request,applicationKey}=pushMaintenance
+ return exclusive(async()=>{
+  const cache=await caches.open(tag)
+  const read=async()=> (await cache.match(stateURL))?.json()
+  const state=await read()
+  if(!state?.active||!state.updated||Date.now()-state.updated>90*86400000)return
+  if(Notification.permission!=='granted')return
+  const key=await applicationKey()
+  const {live,original}=await inspect(self.registration,key)
+  const sub=live.toJSON()
+  const latest=await read()
+  if(!latest?.active||latest.updated!==state.updated)return
+  const {time,done,mute}=latest
+  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
+  await request('/sync',{time,zone,done,mute,sub})
+  const stale=new Map([state.sub,original].filter(Boolean).map(x=>[x.endpoint,x]))
+  stale.delete(sub.endpoint)
+  for(const old of stale.values())await request('/delete',{sub:old}).catch(()=>{})
+  const current=await read()
+  if(current?.active&&current.updated===state.updated)
+   await cache.put(stateURL,Response.json({...current,sub,zone}))
+  for(const tab of await self.clients.matchAll({type:'window'}))tab.postMessage('push-refreshed')
+ })
+}
+self.addEventListener('pushsubscriptionchange',event=>event.waitUntil(checkBackground()))
+self.addEventListener('periodicsync',event=>{
+ if(event.tag===tag+'-check')event.waitUntil(checkBackground())
+})
+self.addEventListener('sync',event=>{
+ if(event.tag===tag+'-retry')event.waitUntil(checkBackground())
 })

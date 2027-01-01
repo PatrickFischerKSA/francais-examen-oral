@@ -137,3 +137,40 @@ test('one repair click schedules one retry after cooldown without changing daily
  assert.equal(store.next,daily)
  assert.equal(store.get('record').done,'2026-03-29')
 })
+
+test('daily retries survive sync, respect completion and stop after two retries',async t=>{
+ const sub={endpoint:'https://web.push.apple.com/example-retry-device',keys:{auth:randomBytes(16).toString('base64url'),p256dh:keys().PUBLIC_KEY}}
+ let now=Date.parse('2026-03-29T15:59Z')
+ const store=new Map()
+ store.put=store.set
+ store.deleteAll=store.clear
+ store.setAlarm=n=>store.next=n
+ const obj=new Device({storage:store,blockConcurrencyWhile:fn=>fn()},keys())
+ t.mock.method(Date,'now',()=>now)
+ let code=503
+ const calls=t.mock.method(obj,'deliver',async()=>{if(!code)throw Error();return new Response(null,{status:code})})
+ const send=(path,done)=>obj.fetch(new Request('https://device/'+path,{method:'POST',body:JSON.stringify({...r,sub,done})}))
+ await send('sync')
+ for(const delay of [60000,300000,86400000-360000]){
+  now=store.next
+  await obj.alarm()
+  await send('sync')
+  assert.equal(store.next,now+delay)
+ }
+ now=store.next
+ code=0
+ await obj.alarm()
+ assert.equal(store.next,now+60000)
+ await send('sync','2026-03-30')
+ assert.equal(store.next,now+86400000)
+ assert.equal(calls.mock.callCount(),4)
+ now=store.next
+ code=410
+ await obj.alarm()
+ assert(!store.has('record'))
+ assert.equal((await send('status')).status,410)
+ assert.equal((await send('sync')).status,410)
+ now=store.next
+ await obj.alarm()
+ assert.equal(store.size,0)
+})

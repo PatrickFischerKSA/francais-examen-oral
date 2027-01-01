@@ -1,5 +1,5 @@
 const phonePush=(()=>{
- const base='https://francais-examen-oral-push.patrick-fischer.workers.dev'
+ const {request,applicationKey,inspect,exclusive}=pushMaintenance
  const tag='francais-examen-oral-daily'
  const localKey=tag+'-subscription'
  const stateURL=new URL('reminder-state',location.href)
@@ -21,12 +21,6 @@ const phonePush=(()=>{
   }
   return registration
  }
- async function request(path,data){
-  const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify(data),credentials:'omit',keepalive:true,signal:AbortSignal.timeout(16000)})
-  if(!res.ok)throw Error('Push '+res.status)
-  return res.json()
- }
  async function remember(state){
   const cache=await caches.open(tag)
   const prior=await cache.match(stateURL)
@@ -44,55 +38,65 @@ const phonePush=(()=>{
   const {today,done}=streak.status()
   const data={time:prefs.time,zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
    done:done?today:'',mute:prefs.dismissed===today||prefs.sent===today?today:''}
-  const key=JSON.stringify([today,data])
+  const key=JSON.stringify([today,data,sub.endpoint])
   if(!force&&signature===key)return queue
   signature=key
   queue=queue.then(async()=>{
    try{
-    await remember({active:true,...data})
+    await remember({active:true,...data,sub,updated:Date.now()})
     await request('/sync',{...data,sub})
     message('')
+    periodic(true)
     return true
    }catch{
     signature=''
-    message('Push-Abgleich ausstehend. Öffne die Seite bei aktiver Verbindung erneut.')
+    navigator.serviceWorker.getRegistration('./').then(reg=>reg?.sync?.register(tag+'-retry')).catch(()=>{})
+    message('Push-Abgleich ausstehend. Die App versucht es bei aktiver Verbindung erneut.')
     return false
    }
   })
   return queue
  }
- async function applicationKey(){
-  const res=await fetch(base+'/key',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)})
-  if(!res.ok)throw Error('key')
-  const {key}=await res.json()
-  if(!/^[a-zA-Z0-9_-]{87}$/.test(key))throw Error('key')
-  const raw=atob(key.replaceAll('-','+').replaceAll('_','/')+'=')
-  return Uint8Array.from(raw,c=>c.charCodeAt(0))
- }
  async function enable(prefs){
   if(!supported)return false
   const permission=await Notification.requestPermission()
   if(permission!=='granted')return false
-  const reg=await worker()
-  subscription=await reg.pushManager.getSubscription()
-  if(!subscription){
-   const raw=await applicationKey()
-   subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw})
-  }
-  localStorage.setItem(localKey,JSON.stringify(subscription.toJSON()))
-  return send(prefs,true)
+  return exclusive(async()=>{
+   const reg=await worker()
+   subscription=await reg.pushManager.getSubscription()
+   if(!subscription){
+    const raw=await applicationKey()
+    subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw})
+   }
+   localStorage.setItem(localKey,JSON.stringify(subscription.toJSON()))
+   return send(prefs,true)
+  })
+ }
+ async function periodic(on){
+  try{
+   const reg=await navigator.serviceWorker.getRegistration('./')
+   if(!reg?.periodicSync)return
+   const name=tag+'-check'
+   if(!on)return await reg.periodicSync.unregister(name)
+   if(!(await reg.periodicSync.getTags()).includes(name))
+    await reg.periodicSync.register(name,{minInterval:12*3600000})
+  }catch{} // Optional. Browsers decide whether and when the event runs.
  }
  async function disable(){
+  if(!supported)return true
+  await periodic(false)
   const sub=read()
-  if(!sub)return true
   signature=''
   await queue
   await remember({active:false})
   try{
-   await request('/delete',{sub})
+   if(sub)await request('/delete',{sub})
    const reg=await navigator.serviceWorker.getRegistration('./')
    const live=await reg?.pushManager?.getSubscription()
-   if(live)await live.unsubscribe()
+   if(live){
+    if(live.endpoint!==sub?.endpoint)await request('/delete',{sub:live.toJSON()})
+    await live.unsubscribe()
+   }
    localStorage.removeItem(localKey)
    message('')
    return true
@@ -101,19 +105,30 @@ const phonePush=(()=>{
    return false
   }
  }
- async function restore(prefs){
-  if(repairing||!read())return
-  if(!prefs.notify||!prefs.enabled||!supported||Notification.permission!=='granted'){
-   if(supported)await disable()
-   return
-  }
+ function optedIn(){
   try{
-   const reg=await worker()
-   const live=await reg.pushManager.getSubscription()
-   if(!live){message('Bitte Push erneut aktivieren.');return}
-   localStorage.setItem(localKey,JSON.stringify(live.toJSON()))
-   await send(prefs,true)
-  }catch{message('Bitte Push-Einstellungen prüfen.')}
+   const prefs=JSON.parse(localStorage.getItem('examen-oral-reminder-v1'))
+   return prefs?.enabled&&prefs.notify
+  }catch{return false}
+ }
+ let lastCheck=0
+ async function restore(prefs,force=false){
+  if(!supported||repairing||!prefs.notify||!prefs.enabled||!optedIn())return
+  const info=by('pushHealth')
+  if(Notification.permission!=='granted'){info.textContent='Mitteilungen sind nicht freigegeben. Prüfe die Berechtigung.';return}
+  if(!navigator.onLine){if(read())await send(prefs);info.textContent='Die Prüfung startet wieder, sobald du online bist.';return}
+  if(!force&&Date.now()-lastCheck<300000)return
+  lastCheck=Date.now()
+  const before=read()
+  try{
+   const result=await repair(prefs,()=>{},true)
+   if(!result)return
+   const fixed=!before||before.endpoint!==read()?.endpoint
+   info.textContent=(fixed?'Anmeldung automatisch erneuert':'Anmeldung geprüft')+' · '+new Date().toLocaleTimeString('de-CH')
+  }catch{
+   if(read()&&optedIn())await send(prefs)
+   info.textContent='Automatische Prüfung offen. Die App versucht es erneut. Bei Bedarf kannst du unten selbst reparieren.'
+  }
  }
  async function test(repair=false){
   if(!supported||Notification.permission!=='granted')throw Error('inactive')
@@ -142,57 +157,39 @@ const phonePush=(()=>{
   return {...status,device:receipt?.at===status.at?receipt?.state:null}
  }
  let repairing=false
- async function repair(prefs,progress){
+ async function repair(prefs,progress,automatic=false){
   if(repairing||!supported||!navigator.onLine)throw Error('unavailable')
   repairing=true
   try{
-   if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error('permission')
-   await queue
-   progress('Ich prüfe den Versanddienst und aktualisiere den Hintergrundempfang …')
-   const key=await applicationKey()
-   const previous=read()
-   // Verify storage access before making any changes to an existing subscription.
-   localStorage.setItem(localKey+'-probe','1')
-   localStorage.removeItem(localKey+'-probe')
-   await caches.open(tag)
-   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
-   if(!reg.active){
-    await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('worker')),15000))])
-   }
-   registration=reg
-   let live=await reg.pushManager.getSubscription()
-   const original=live?.toJSON()
-   if(live){
-    const currentKey=live.options?.applicationServerKey
-    const wrongKey=currentKey&&(!key.every((v,i)=>new Uint8Array(currentKey)[i]===v)||currentKey.byteLength!==key.length)
-    let status
-    try{status=await request('/status',{sub:original})}
-    catch(e){
-     if(e.message==='Push 403')status={state:'invalid'}
-     else if(e.message!=='Push 409')throw e
+   if(Notification.permission!=='granted'&&(automatic||await Notification.requestPermission()!=='granted'))throw Error('permission')
+   return await exclusive(async()=>{
+    if(automatic&&!optedIn())return
+    await queue
+    progress('Ich prüfe den Versanddienst und aktualisiere den Hintergrundempfang …')
+    const key=await applicationKey()
+    const previous=read()
+    // Verify storage access before making any changes to an existing subscription.
+    localStorage.setItem(localKey+'-probe','1')
+    localStorage.removeItem(localKey+'-probe')
+    await caches.open(tag)
+    const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+    if(!reg.active){
+     await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('worker')),15000))])
     }
-    const expired=live.expirationTime!=null&&live.expirationTime<=Date.now()
-    if(expired||wrongKey||['invalid','rejected'].includes(status?.state)){
-     progress('Ich erneuere die ungültige Push-Anmeldung …')
-     await live.unsubscribe()
-     if(await reg.pushManager.getSubscription())throw Error('unsubscribe')
-     live=null
-    }
-   }
-   if(!live){
-    progress('Ich verbinde dieses Gerät mit dem Versanddienst …')
-    live=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})
-   }
-   const sub=live.toJSON()
-   localStorage.setItem(localKey,JSON.stringify(sub))
-   signature=''
-   progress('Ich gleiche Uhrzeit und Tagesabschluss ab …')
-   if(!await send(prefs,true))throw Error('sync')
-   const stale=new Map([previous,original].filter(Boolean).map(x=>[x.endpoint,x]))
-   stale.delete(sub.endpoint)
-   for(const old of stale.values())await request('/delete',{sub:old}).catch(()=>{})
-   return original?.endpoint===sub.endpoint?'Anmeldung geprüft und abgeglichen.':'Anmeldung erneuert.'
+    registration=reg
+    const {live,original}=await inspect(reg,key,automatic,progress)
+    const sub=live.toJSON()
+    localStorage.setItem(localKey,JSON.stringify(sub))
+    signature=''
+    progress('Ich gleiche Uhrzeit und Tagesabschluss ab …')
+    if(automatic&&!optedIn())throw Error('off')
+    if(!await send(prefs,true))throw Error('sync')
+    const stale=new Map([previous,original].filter(Boolean).map(x=>[x.endpoint,x]))
+    stale.delete(sub.endpoint)
+    for(const old of stale.values())await request('/delete',{sub:old}).catch(()=>{})
+    return original?.endpoint===sub.endpoint?'Anmeldung geprüft und abgeglichen.':'Anmeldung erneuert.'
+   })
   }finally{repairing=false}
  }
- return {supported,apple,needsInstall,enable,disable,restore,send,test,repair,diagnose,active:()=>!!read(),warning:()=>warning}
+ return {supported,apple,needsInstall,enable,disable:()=>exclusive(disable),restore,send:prefs=>exclusive(()=>optedIn()&&send(prefs)),test,repair,diagnose,active:()=>!!read(),warning:()=>warning}
 })()
