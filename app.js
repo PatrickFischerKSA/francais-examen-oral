@@ -1,0 +1,185 @@
+const topics = [
+['region','Ma région','Présente ta région à un ami qui vient te voir.',
+'Que vois-tu sur le dessin ?|Sur le dessin, je vois',
+'Où habites-tu ?|J’habite à',
+'Combien y a-t-il d’habitants ?|Dans ma commune, il y a environ',
+'Quel endroit préfères-tu et pourquoi ?|Je préfère … parce que',
+'Que peut-on y faire ?|On peut y'],
+['school','Ma journée','Raconte une journée typique en semaine.',
+'À quelle heure te lèves-tu ?|En semaine, je me lève à',
+'Que prends-tu au petit-déjeuner ?|Le matin, je mange',
+'Comment vas-tu à l’école ?|Je vais à l’école',
+'Que fais-tu après les cours ?|Après les cours, je',
+'Quand te couches-tu après le dîner ?|Le soir, je me couche à'],
+['weekend','Mon week-end','Raconte comment tu passes ton week-end.',
+'À quelle heure te lèves-tu le samedi ?|Le samedi, je me lève à',
+'Avec qui passes-tu la journée ?|Je passe la journée avec',
+'Où allez-vous ensemble ?|Nous allons',
+'Quelle activité aimes-tu et pourquoi ?|J’aime … parce que',
+'Fais-tu tes devoirs le dimanche ? Pourquoi ?|Le dimanche, je'],
+['film','Mon film préféré','Décris l’affiche, puis parle de ton film préféré.',
+'Quel genre de film évoque cette affiche ?|À mon avis, c’est',
+'Quels films aimes-tu et pourquoi ?|J’aime … parce que',
+'Quels films n’aimes-tu pas ? Pourquoi ?|Je n’aime pas … car',
+'De quoi parle ton film préféré ?|Mon film préféré s’appelle … et raconte',
+'Quels personnages aimes-tu et pourquoi ?|J’adore … parce que'],
+['stars','Mes stars préférées','Parle de tes idoles et imagine une journée de star.',
+'Que fait ta star préférée dans la vie ?|Ma star préférée s’appelle … et',
+'D’où vient cette personne ?|Cette personne vient',
+'Pourquoi l’admires-tu ?|Je l’admire parce que',
+'Quelle star aimes-tu moins et pourquoi ?|J’aime moins … car',
+'Tu es une star pendant 24 heures. Que fais-tu ?|Pendant cette journée, je']
+]
+const $=s=>document.querySelector(s), by=id=>$('#'+id)
+const key='examen-oral-v1'
+let data={}
+try{data=JSON.parse(localStorage.getItem(key))||{}}catch{}
+const rounds=topics.map((t,i)=>({texts:Array(5).fill(''),done:false,...data[i],clips:Array(5).fill(null)}))
+let index=0, hints=false, busy=false, recording=null
+const statusMsg=m=>by('status').textContent=m
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(rounds.map(({texts,done})=>({texts,done}))))}
+ catch{statusMsg('Speichern im Browser ist blockiert. Lass die Seite geöffnet.')}
+}
+function valid(s){return (s.match(/[a-zà-ÿœ]+/gi)||[]).length>=2}
+function update(){
+ const r=rounds[index]
+ let count=0
+ document.querySelectorAll('.row').forEach((row,i)=>{
+  const ok=!!r.clips[i]||valid(r.texts[i])
+  row.classList.toggle('ok',ok)
+  if(ok)count++
+  row.querySelectorAll('button,input').forEach(b=>b.disabled=busy&&b!==recording?.button)
+ })
+ by('count').textContent=count+' / 5'
+ by('progress').textContent=rounds.filter(r=>r.done).length+' / 5 geübt'
+ by('done').disabled=count!==5||busy
+ for(const id of ['topics','draw','reset','listen'])by(id).disabled=busy
+}
+function questions(){
+ $('ol').innerHTML=topics[index].slice(3).map(line=>{
+ const [q,h]=line.split('|')
+ return '<li><div>'+q+(hints?'<em>'+h+' …</em>':'')+'</div></li>'
+ }).join('')
+ by('help').textContent=hints?'− Satzanfänge ausblenden':'＋ Satzanfänge zeigen'
+ by('help').setAttribute('aria-expanded',hints)
+}
+by('help').onclick=()=>{hints=!hints;questions()}
+by('listen').onclick=()=>{
+ if(!window.speechSynthesis)return statusMsg('Vorlesen ist in diesem Browser nicht verfügbar.')
+ speechSynthesis.cancel()
+ const msg=new SpeechSynthesisUtterance(topics[index].slice(3).map(q=>q.split('|')[0]).join(' '))
+ msg.lang='fr-FR';msg.rate=.85
+ msg.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')statusMsg('Keine französische Stimme verfügbar.')}
+ speechSynthesis.speak(msg)
+}
+function clearClip(r,i){
+ if(r.clips[i])URL.revokeObjectURL(r.clips[i])
+ r.clips[i]=null
+}
+function rows(){
+ const r=rounds[index]
+ by('rows').replaceChildren()
+ r.texts.forEach((s,i)=>{
+ const line=document.createElement('div')
+ line.className='row'
+ line.innerHTML='<span>'+(i+1)+'</span>'
+ const field=document.createElement(r.clips[i]?'audio':'input')
+ field.setAttribute('aria-label','Satz '+(i+1))
+ if(r.clips[i]){
+ field.controls=true;field.src=r.clips[i]
+ }else{
+ field.lang='fr';field.placeholder='Écris ta phrase ici…';field.value=s
+ field.oninput=()=>{r.texts[i]=field.value;update();save()}
+ field.onkeydown=e=>{if(e.key==='Enter')line.nextElementSibling?.querySelector('input')?.focus()}
+ }
+ const button=document.createElement('button')
+ button.title=r.clips[i]?'Aufnahme löschen und Text anzeigen':'Satz '+(i+1)+' aufnehmen'
+ button.setAttribute('aria-label',button.title)
+ button.innerHTML=r.clips[i]?'✕':'<svg><use href="#mic"/></svg>'
+ button.onclick=()=>{
+ if(r.clips[i]){
+ if(confirm('Diese Aufnahme löschen?')){clearClip(r,i);rows()}
+ }else if(recording)recording.stop()
+ else record(button,r,i)
+ }
+ line.append(field,button);by('rows').append(line)
+ })
+ update()
+}
+async function record(button,r,i){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return statusMsg('Aufnahmen benötigen einen aktuellen Browser und HTTPS. Du kannst auch tippen.')
+ busy=true;update();window.speechSynthesis?.cancel()
+ document.querySelectorAll('audio').forEach(a=>a.pause())
+ statusMsg('Bitte erlaube den Mikrofonzugriff.')
+ let stream,timeout
+ function finish(message){
+ clearTimeout(timeout);stream?.getTracks().forEach(t=>t.stop())
+ busy=false;recording=null;rows();statusMsg(message)
+ }
+ try{
+ stream=await navigator.mediaDevices.getUserMedia({audio:true})
+ const rec=new MediaRecorder(stream),chunks=[]
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+ rec.onstop=()=>{
+ if(chunks.length)r.clips[i]=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||chunks[0].type}))
+ finish(chunks.length?'':'Keine Aufnahme. Versuche es noch einmal.')
+ }
+ rec.onerror=()=>statusMsg('Fehler bei der Aufnahme.')
+ rec.start()
+ recording={button,stop:()=>{if(rec.state==='recording')rec.stop()}}
+ timeout=setTimeout(recording.stop,60000)
+ button.className='active';button.textContent='■ Stopp';button.title='Aufnahme stoppen'
+ button.setAttribute('aria-label',button.title)
+ update();statusMsg('Aufnahme läuft – nach deinem Satz auf Stopp drücken (max. 60 Sekunden).')
+ }catch{finish('Mikrofon nicht verfügbar. Prüfe die Berechtigung oder schreibe deinen Satz.')}
+}
+function show(i){
+ index=i;hints=false;window.speechSynthesis?.cancel();resetTimer()
+ by('topics').value=i
+ const [pic,title,prompt]=topics[i]
+ by('hero').style.setProperty('--pic','url("scenes.svg#'+pic+'")')
+ by('label').textContent='THÈME 0'+(i+1)+' / 05'
+ $('h1').textContent=title;by('prompt').textContent=prompt
+ statusMsg('');questions();rows()
+}
+topics.forEach((t,i)=>by('topics').add(new Option(t[1],i)))
+by('topics').onchange=e=>show(+e.target.value)
+function draw(){
+ const others=topics.map((_,i)=>i).filter(i=>i!==index)
+ let pool=others.filter(i=>!rounds[i].done)
+ if(!pool.length)pool=others
+ show(pool[Math.floor(Math.random()*pool.length)])
+ window.scrollTo(0,0)
+}
+by('draw').onclick=draw
+by('reset').onclick=()=>{
+ if(!confirm('Texte und Aufnahmen für dieses Thema löschen und neu beginnen?'))return
+ const r=rounds[index];r.clips.forEach((_,i)=>clearClip(r,i));r.texts.fill('');r.done=false
+ show(index);save()
+}
+by('done').onclick=()=>{
+ rounds[index].done=true;save();update();resetTimer();$('dialog').showModal()
+}
+by('back').onclick=()=>$('dialog').close()
+by('next').onclick=()=>{$('dialog').close();draw()}
+let timer,end,left
+function resetTimer(){
+ clearInterval(timer);timer=null;left=600000
+ by('phase').textContent='5 Min. Vorbereitung · 5 Min. Sprechen'
+ by('clock').textContent='05:00';by('start').textContent='Timer starten';by('stop').hidden=true
+}
+function tick(){
+ left=Math.max(0,end-Date.now())
+ const secs=Math.ceil((left>300000?left-300000:left)/1000)
+ by('phase').textContent=left>300000?'Vorbereitung – sammle Ideen.':left?'Sprechzeit – jetzt bist du dran!':'Zeit abgelaufen. Du kannst weiterüben.'
+ by('clock').textContent='0'+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
+ if(!left){clearInterval(timer);timer=null;by('start').textContent='Erneut starten'}
+}
+by('start').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;tick();by('start').textContent='Weiter';return}
+ end=Date.now()+(left||600000);timer=setInterval(tick,250);tick()
+ by('start').textContent='Pause';by('stop').hidden=false
+}
+by('stop').onclick=resetTimer
+show(0)
