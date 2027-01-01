@@ -8,10 +8,15 @@
 <header><nav><b lang="fr"><i></i>Français <span>Examen oral</span></b><button id="openStats" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V12M11 19V5M18 19V9" stroke-width="3"/></svg>Lernstatistik</button><select aria-label="Thema wählen" id="topics"></select><strong id="progress"></strong></nav></header>
 <main><section id="hero"><div><small id="label"></small><h1 lang="fr"></h1><p id="prompt" lang="fr"></p><button id="draw"><svg><use href="#shuffle"/></svg>Neues Thema</button></div></section>
 <section id="dailyCard">
-<div><small>TÄGLICHES LAUTTRAINING</small><h2 id="dailyHeadline">5 Minuten für deine Aussprache</h2><div id="dailyHint"></div></div>
+<div><small>TÄGLICHES LAUTTRAINING</small><h2 id="dailyHeadline">5 Minuten für deine Aussprache</h2><div id="dailyHint"></div>
+<button id="reminderOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 20q2 3 4 0"/></svg><span id="reminderLabel">Erinnerung</span></button></div>
 <button id="streakOpen" aria-haspopup="dialog" aria-label="Trainingsserie und Abzeichen ansehen"><span class="streakStar" aria-hidden="true">★</span><span><b id="streakCount"></b><span id="streakGoal"></span></span></button>
 <button id="dailyOpen" aria-haspopup="dialog">Training starten →</button>
 </section>
+<div id="reminderBanner" role="status" hidden>
+<div><b>On y va ?</b><div id="reminderText"></div></div>
+<button id="reminderStart">Zum Training →</button><button id="reminderDismiss">Heute ausblenden</button>
+</div>
 <article><section class="paper"><div class="bar"><h2>Meine fünf Sätze</h2><strong id="count"></strong></div>
 <p>Sprich frei oder schreib zuerst und lies dann vor. Tippe auf das Mikrofon, um einen Satz aufzunehmen.
 </p><details><summary>Wie funktioniert die Rückmeldung?</summary>Ändere den erkannten Text, wenn du etwas anderes sagen wolltest. Mit dem Mikrofon wiederholst du den Satz. Ein Klick auf einen Korrekturvorschlag ändert den Text. Die Grammatikprüfung kann Fehler übersehen. Die Spracherkennung vergleicht Wörter und kann sich verhören. Beim ersten Sprechen lädt sie ca. 45 MB. Tippe auf einen orange markierten Laut, um ihn im Aussprachetrainer nachzusprechen. Die zusätzliche Lautanalyse vergleicht deine Aufnahme direkt mit der Aussprache des eingegebenen Satzes. Bei freiem Sprechen prüfst du zuerst die Mitschrift. Verwende kurze Sätze bis 15 Sekunden und schreibe Zahlen aus. Bei Namen, Bindungen zwischen Wörtern und regionalen Varianten kann der Vergleich ungenau sein.</details>
@@ -87,4 +92,22 @@
 <p id="seriesRule">Fünf Minuten mit mindestens einem Sprechversuch zählen einmal pro Kalendertag. Ein freier Tag unterbricht die Serie. Dein Rekord und deine Abzeichen bleiben in diesem Browser erhalten.</p>
 <div class="bar"><button id="seriesBack">Zurück</button><button id="seriesTrain">Zum Training →</button></div>
 </dialog>
-<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="stats.js"></script><script src="app.js"></script><script src="streak.js"></script><script src="daily.js"></script></html>
+<dialog id="reminder" aria-labelledby="reminderTitle">
+<div class="bar"><small>5 MINUTEN FRANZÖSISCH</small><button id="reminderClose" aria-label="Erinnerung schliessen">✕</button></div>
+<h2 id="reminderTitle">Tägliche Erinnerung</h2>
+<form id="reminderForm">
+<label class="bar" for="reminderTime">Uhrzeit vor Ort<input id="reminderTime" type="time" required value="18:00"></label>
+<label><input type="checkbox" id="reminderEnabled">Auf der Seite erinnern</label>
+<p>Wenn dein Training noch offen ist, erscheint ab dieser Uhrzeit ein Hinweis. Nach dem Training hast du für heute Ruhe.</p>
+<label><input type="checkbox" id="reminderNotify">Auch als Browsermitteilung</label>
+<p id="reminderSupport"></p>
+<button id="reminderSave" type="submit">Einstellungen speichern</button>
+<p id="reminderResult" role="status"></p>
+</form>
+<h3>Auch bei geschlossener Seite</h3>
+<p>Lade den täglichen Termin mit Trainingslink herunter. Öffne die Datei im Kalender und prüfe, ob die Erinnerung zum Terminbeginn aktiviert ist.</p>
+<button id="reminderCalendar">Kalenderdatei laden (.ics)</button>
+<p id="calendarResult" role="status"></p>
+<p>Der Kalender erinnert täglich, auch wenn du schon geübt hast. Ändere oder lösche den importierten Termin direkt im Kalender.</p>
+</dialog>
+<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="stats.js"></script><script src="app.js"></script><script src="streak.js"></script><script src="daily.js"></script><script src="reminder.js"></script></html>

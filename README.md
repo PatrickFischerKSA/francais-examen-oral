@@ -80,3 +80,11 @@ Der Stern auf der Startseite und der Eintrag in der Lernstatistik öffnen die pe
 - Bis zum Ende des heutigen Tages kann die Serie von gestern fortgesetzt werden. Nach einem ausgelassenen Kalendertag beginnt eine neue Serie. Rekord und Abzeichen bleiben erhalten.
 - Nach 1, 3, 7, 14, 30, 60 und 100 aufeinanderfolgenden Tagen wird jeweils ein Abzeichen freigeschaltet.
 - Gespeichert werden nur die Abschlusstage im aktuellen Browserprofil. Das letzte noch gespeicherte vollständige Tagestraining wird übernommen. Ältere Einzelbewertungen belegen keine vollständigen Trainingstage. «Statistik löschen» entfernt auch die Serie und Abzeichen.
+
+## Tägliche Erinnerung
+
+Unter [Erinnerung](https://patrickfischerksa.github.io/francais-examen-oral/#erinnerung) lässt sich die Uhrzeit einstellen. Standardmässig erscheint ab 18 Uhr Ortszeit ein Hinweis auf der Seite, sofern das Tagesziel noch offen ist. «Heute ausblenden» gilt bis zum nächsten Kalendertag. Die Einstellungen bleiben im aktuellen Browserprofil.
+
+Browsermitteilungen sind optional und benötigen die Erlaubnis auf dem jeweiligen Gerät. Die Seite prüft die Zeit bei geöffnetem Tab, auch bei der Rückkehr. Hintergrundtabs können pausiert werden. Es gibt keinen externen Push-Dienst.
+
+Für Erinnerungen bei geschlossener Seite die ICS-Datei für die gewünschte Uhrzeit einmal in die Kalender-App importieren. Der tägliche Termin dauert fünf Minuten, enthält einen Alarm zum Start und öffnet über [den Trainingslink](https://patrickfischerksa.github.io/francais-examen-oral/#training) die Tagesvorschau. Im Kalender die Alarmberechtigung und die übernommene Uhrzeit prüfen. Der Kalender kennt den Lernstand nicht und erinnert auch nach dem Training. Importierte Termine direkt im Kalender ändern oder löschen.

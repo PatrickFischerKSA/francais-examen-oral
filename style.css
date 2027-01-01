@@ -142,3 +142,18 @@ dialog{width:560px;max-width:94%;max-height:90dvh}.entry{padding:10px 0;border-t
 #seriesTrain{background:#193953;color:white}
 @media(max-width:835px){#dailyCard{flex-wrap:wrap}#dailyCard>div{width:100%}#streakOpen{margin:0}#dailyOpen{flex:1}}
 @media(max-width:510px){#series{padding:16px}#medals{grid-template-columns:repeat(2,1fr)}#seriesNumbers{font-size:12px}#seriesWeek b{width:28px;height:28px}}
+#reminderOpen{margin-top:8px;padding:4px 0;background:transparent;color:#774411;gap:6px;font-size:14px}
+#reminderOpen svg{width:17px;height:17px}
+#reminderBanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#dcf3e9;padding:16px 22px;border-radius:18px;margin:-8px 0 20px;color:#165e54}
+#reminderBanner>div{flex:1 1 240px}
+#reminderStart,#reminderSave{background:#193953;color:white}
+#reminderDismiss{background:white}
+#reminder{width:500px}
+#reminder label{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600}
+#reminder input[type=checkbox]{width:19px;height:19px;margin:0;accent-color:#17635e}
+#reminderTime{width:132px;border:1px solid #bbc9d4;border-radius:8px;font:16px system-ui;padding:8px}
+#reminderForm{border-bottom:1px solid #dee3e8;margin-bottom:16px}
+#reminderForm label:first-child{margin:16px 0}
+#reminderSave,#reminderCalendar{width:100%}
+#reminderResult,#calendarResult{color:#15675e;font-weight:600}
+#reminder p:last-child{margin-bottom:0}

@@ -104,5 +104,5 @@ const streak=(()=>{
  by('streakOpen').onclick=by('statsStreak').onclick=open
  by('seriesBack').onclick=by('seriesClose').onclick=()=>by('series').close()
  window.addEventListener('storage',e=>{if(!e.key||e.key===key)render()})
- return {render,feedback,complete,reset,hasDays:()=>compute().best>0}
+ return {render,feedback,complete,reset,status:compute,hasDays:()=>compute().best>0}
 })()

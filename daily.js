@@ -44,6 +44,7 @@ const dailyTraining=(()=>{
   if(interval)return
   load()
   streak.render()
+  window.dispatchEvent(new Event('dailyrefresh'))
   const view=session||build(),done=view.elapsed>=300000
   by('dailyHeadline').textContent=done?'Deine fünf Minuten sind vorbei':session?'Noch '+clock(remaining())+' Minuten':'5 Minuten für deine Aussprache'
   by('dailyHint').textContent=(view.first?'Einstieg':'Deine Auswahl')+' · '+symbols([...new Set(view.plan.map(x=>x.p))])
