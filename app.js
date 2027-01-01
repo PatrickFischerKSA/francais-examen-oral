@@ -175,6 +175,7 @@ function draw(){
 by('draw').onclick=draw
 by('reset').onclick=()=>{
  if(!confirm('Texte und Aufnahmen für dieses Thema löschen und neu beginnen?'))return
+ for(const key of historyByWord.keys())if(JSON.parse(key)[0]===index)historyByWord.delete(key)
  const r=rounds[index];r.clips.forEach((_,i)=>clearClip(r,i));r.texts.fill('');r.done=false
  show(index);save()
 }

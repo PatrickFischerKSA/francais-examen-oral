@@ -92,7 +92,7 @@ function align(words,heard){
   const anchored=[items[k-1],items[k+1]].filter(Boolean).every(x=>x.match&&x.conf>=.6)
   const glide=(t.p==='y'&&items[k+1]?.p==='i')
   if(glide)t.p='ɥ'
-  t.state=t.p==='…'||glide||t.p==='ə'||!t.heard?'skip':t.match&&t.conf>=.55?'ok':
+  t.state=['…','ə','ː','ʊ','x','ɪ'].includes(t.p)||glide||!t.heard?'skip':t.match&&t.conf>=.55?'ok':
     !t.match&&anchored&&t.conf>=.82&&t.heard!=='ə'?'practice':'skip'
  }
  return {unknown,items}

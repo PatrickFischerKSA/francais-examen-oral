@@ -94,8 +94,9 @@ function displaySounds(box,data,audio){
    word.append(node('div',t.word))
    strip.append(word);k=t.k
   }
-  const label=node('span',t.p,t.state)
-  label.title={ok:'Passt',practice:'Üben',skip:'Nicht bewertet'}[t.state]
+  const label=t.state==='practice'?action(t.p,()=>openTrainer(t.p,t.word)):node('span',t.p,t.state)
+  label.className=t.state
+  label.title={ok:'Passt',practice:'Im Aussprachetrainer üben',skip:'Nicht bewertet'}[t.state]
   label.setAttribute('aria-label',t.p+' – '+label.title)
   word.append(label)
  }
@@ -108,6 +109,7 @@ function displaySounds(box,data,audio){
     action('▷ '+t.word,()=>listenTo(t.word)))
   if(example!==t.word)panel.append(action('▷ '+example,()=>listenTo(example)))
   panel.append(action('▷ Meine Stelle',()=>replay(audio,t.time)))
+  panel.append(action('Laut üben',()=>openTrainer(t.p,t.word)))
   box.append(panel)
  }
  box.append(node('div','Grün passt zur Vorlage. Orange gibt dir einen Übungshinweis. Graue Laute bleiben offen. Die Erkennung kann sich irren.','legend'))
@@ -157,6 +159,7 @@ function soundSummary(r){
  for(const [p,words] of [...counts].sort((a,b)=>b[1].length-a[1].length)){
   const row=node('div','/'+p+'/ · '+words.length+'× ')
   for(const w of new Set(words))row.append(action('▷ '+w,()=>listenTo(w)))
+  row.append(action('Laut üben',()=>openTrainer(p,words[0])))
   panel.append(row)
  }
  by('summary').append(panel)

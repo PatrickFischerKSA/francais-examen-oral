@@ -41,3 +41,11 @@ Der Worker normalisiert das Audiosignal bei 16 kHz, verdichtet die CTC-Ausgabe z
 - [Cnam-LMSSC/wav2vec2-french-phonemizer](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer) von Malo Olivier, Julien Hauret und Éric Bavu (2023), MIT. [Modellkarte](vendor/ipa/README.md). Für diese Seite nach ONNX exportiert, lineare Gewichte dynamisch auf 8 Bit quantisiert und in drei Dateien aufgeteilt. Die veröffentlichten Benchmarkwerte der Modellkarte beziehen sich auf das Original.
 - [ipa-dict fr_FR](https://github.com/open-dict-data/ipa-dict) von dohliam, [MIT](vendor/ipa/dict-license). Einzelwörter als JSON, jeweils erste Variante, mit Ergänzungen und Anpassungen.
 - [ONNX Runtime Web 1.22.0](https://github.com/microsoft/onnxruntime), [MIT](vendor/ipa/ort-license).
+
+## Persönlicher Aussprachetrainer
+
+Klicke auf einen orange markierten Laut oder in der Auswertung auf «Laut üben». Der Trainer bündelt die markierten Laute der aktuellen Runde. Wähle ein Wort, höre dir die Vorlage an und tippe auf «Nachsprechen». Sprich den angezeigten Text einschliesslich «Je dis», sofern aktiviert. Mit «Stopp» beendest du die Aufnahme, spätestens nach sieben Sekunden endet sie automatisch.
+
+Für jeden Versuch wird der ausgewählte Laut im Zielwort erneut mit der Aufnahme verglichen. Bei mehreren Vorkommen müssen für Grün alle passen. Unsichere Vergleiche bleiben offen. Einzelne kurze Wörter sind für das Modell besonders schwierig, deshalb ist «Je dis …» voreingestellt. Die Bewertungen sind Übungshinweise.
+
+Der Trainer verwendet das vorhandene Lautmodell. Er behält die letzten vier Ergebnisse pro Thema, Laut und Wort bis zum Neuladen oder Zurücksetzen des Themas. Die Übungsaufnahme wird beim nächsten Versuch, beim Wortwechsel und beim Schliessen verworfen. Die ursprünglichen Satzaufnahmen und ihre Bewertung bleiben erhalten.

@@ -36,3 +36,24 @@ dialog{width:560px;max-width:94%;max-height:90dvh}.entry{padding:10px 0;border-t
 .phonemeWord .ok{background:#d4f2df;color:#105843}
 .phonemeWord .practice{background:#ffdbaf;color:#81340e;font-weight:bold;border-bottom:2px solid}
 #summary .voice button{display:inline-flex;padding:6px;background:white;margin:3px}
+.sounds .phonemeWord button.practice{display:inline-block;min-width:30px;font:700 18px/1.4 Arial;border-radius:6px;margin:1px;padding:3px 5px;background:#ffdbaf;color:#81340e}
+#trainer{width:510px}
+#trainer small{font-size:12px}
+#trainer h2{margin:6px 0 12px}
+#trainer .choices:not([hidden]),.trainActions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+#trainer .choices button{padding:9px 14px;overflow-wrap:anywhere;max-width:100%}
+#trainer [aria-pressed=true],#trainNext,#trainRecord{background:#1a3659;color:white}
+#trainRecord.active{background:#af352c}
+#trainer button:disabled{opacity:.55;cursor:wait}
+.trainCard{background:#def2ee;padding:16px;text-align:center;border-radius:16px;margin-top:14px}
+#trainPhrase{font:700 28px Georgia;overflow-wrap:anywhere}
+.trainCard label{display:inline-flex;align-items:center;gap:7px;margin:9px 0;font-size:14px}
+#carrier{width:18px;height:18px;accent-color:#15675e}
+.trainActions{justify-content:center;margin:6px 0 0}
+#trainListen{background:white}
+#trainFeedback{font-size:15px;margin:12px 0;padding:12px;border-radius:12px;background:#edf2f6;overflow-wrap:anywhere}
+#trainHistory{font-size:13px;margin:8px 0 16px;overflow-wrap:anywhere}
+#trainHistory span{display:inline-block;padding:4px 7px;margin:4px 4px 0 0;border-radius:7px;background:#edf2f6}
+#trainer #trainFeedback.ok,#trainer #trainHistory .ok{background:#dcf3e9;color:#15675e}
+#trainer #trainFeedback.practice,#trainer #trainHistory .practice{background:#fff0d8;color:#81340e;display:block}
+#trainer #trainHistory .practice{display:inline-block}

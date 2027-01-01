@@ -132,7 +132,7 @@ function action(label,handler){
  btn.onclick=handler
  return btn
 }
-function listenTo(s){
+function listenTo(s,onError=statusMsg){
  document.querySelectorAll('audio').forEach(a=>a.pause())
  if(!window.speechSynthesis)return statusMsg('Vorlesen ist nicht verfügbar.')
  speechSynthesis.cancel()
@@ -141,7 +141,7 @@ function listenTo(s){
  const local=speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith('fr'))
  if(local)msg.voice=local
  else if(!confirm('Keine lokale französische Stimme gefunden. Der Browser kann den Text an einen Sprachdienst senden. Trotzdem vorlesen?'))return
- msg.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))statusMsg('Französische Stimme nicht verfügbar.')}
+ msg.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))onError('Französische Stimme nicht verfügbar.')}
  speechSynthesis.speak(msg)
 }
 function pronunciation(box,r,i,s){
