@@ -157,3 +157,7 @@ dialog{width:560px;max-width:94%;max-height:90dvh}.entry{padding:10px 0;border-t
 #reminderSave,#reminderCalendar{width:100%}
 #reminderResult,#calendarResult{color:#15675e;font-weight:600}
 #reminder p:last-child{margin-bottom:0}
+#pushTestBox{padding:14px 16px;margin:0 0 18px;border-radius:14px;background:#e7f5f1}
+#pushTest{background:#17635e;color:white;width:100%}
+#pushTest:disabled{background:#d4e4e2;color:#40556b;cursor:default}
+#pushTestStatus{color:#165e54;font-weight:600}

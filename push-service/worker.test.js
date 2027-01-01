@@ -40,3 +40,48 @@ test('only pending days are sent; payload is encrypted; duplicates are skipped',
  assert.equal(spy.mock.callCount(),1)
  assert.equal(store.next,Date.parse('2026-03-30T16:00Z'))
 })
+
+test('a delayed device test survives sync, fires after completion and leaves tomorrow unchanged',async t=>{
+ const sub={endpoint:'https://web.push.apple.com/example-test-device',keys:{auth:randomBytes(16).toString('base64url'),p256dh:keys().PUBLIC_KEY}}
+ let now=Date.parse('2026-03-29T16:30Z')
+ const store=new Map()
+ store.put=store.set
+ store.setAlarm=n=>store.next=n
+ store.deleteAlarm=()=>store.next=null
+ store.deleteAll=()=>store.clear()
+ const obj=new Device({storage:store,blockConcurrencyWhile:fn=>fn()},keys())
+ t.mock.method(Date,'now',()=>now)
+ const calls=[]
+ t.mock.method(globalThis,'fetch',async(url,options)=>{
+  assert.equal(url,sub.endpoint)
+  assert.equal(options.headers['content-encoding'],'aes128gcm')
+  calls.push(options.headers.topic)
+  return new Response(null,{status:201})
+ })
+ const send=path=>obj.fetch(new Request('https://device/'+path,{method:'POST',body:JSON.stringify({...r,sub,done:'2026-03-29'})}))
+ assert.equal((await send('test')).status,409)
+ await send('sync')
+ const daily=store.next
+ const at=(await (await send('test')).json()).at
+ assert.equal(at,now+30000)
+ now+=10000
+ assert.equal((await (await send('test')).json()).at,at)
+ await send('sync')
+ assert.equal(store.next,at)
+ await obj.alarm()
+ assert.equal(calls.length,0)
+ now=at
+ await obj.alarm()
+ assert.deepEqual(calls,['francais-test'])
+ assert.equal(store.next,daily)
+ assert.equal(store.get('record').sent,'')
+ assert.equal((await send('test')).status,429)
+ now=daily
+ await obj.alarm()
+ assert.deepEqual(calls,['francais-test','francais-daily'])
+ await send('test')
+ await send('delete')
+ now+=30000
+ await obj.alarm()
+ assert.equal(calls.length,2)
+})

@@ -98,3 +98,11 @@ Als unabhängige Alternative die ICS-Datei für die gewünschte Uhrzeit einmal i
 GitHub Pages liefert die Web-App inklusive Manifest und Service Worker. Der Code des Versanddienstes steht in [push-service](push-service/). Der separat bereitgestellte Cloudflare Worker verwendet ein SQLite Durable Object mit Alarm pro Anmeldung. Die veröffentlichte Web-App ist als anfragende Origin konfiguriert. Die Browser senden ausschliesslich bei aktivierter Anmeldung Daten über den Push-Abgleich.
 
 Für Updates in `push-service` mit Node.js 24 die Befehle `npm ci`, `npm test` und `npx wrangler deploy` ausführen. Ein Git-Push aktualisiert nur die Web-App. Die VAPID-Schlüssel sind als Worker-Secrets hinterlegt. Für einen neuen, separaten Dienst einmalig mit `node init-keys.js .dev.vars-push.json` ein Schlüsselpaar erzeugen, beim ersten Deployment mit `--secrets-file .dev.vars-push.json` hochladen und die lokale Schlüsseldatei sicher entfernen. Beim bestehenden Dienst Schlüssel beibehalten, damit vorhandene Anmeldungen funktionieren.
+
+## Testbenachrichtigung
+
+1. Auf dem Smartphone in [Erinnerung](https://patrickfischerksa.github.io/francais-examen-oral/#erinnerung) Push aktivieren, speichern und den Zugriff erlauben.
+2. «Test in 30 Sekunden senden» antippen und auf «Test eingeplant» warten. Dann die Übungsseite schliessen oder zum Home-Bildschirm wechseln.
+3. Die Meldung «Français · Testbenachrichtigung» bestätigt den Empfang auf diesem Gerät. Die Anzeige in der App bestätigt nur die Planung. Bei Problemen Internetverbindung, Mitteilungsberechtigung und Fokusmodus prüfen.
+
+Der Worker sendet einmalig an die gespeicherte Anmeldung. Der Test ist unabhängig von Tagesabschluss, ausgeblendeter Erinnerung und Trainingsserie. Weitere Klicks vor dem Versand behalten den Termin bei. Zwischen zwei Testaufträgen muss mindestens eine Minute liegen. Abmelden vor dem Versand löscht den Auftrag. Die Testmeldung verfällt nach drei Minuten. Bei einem Tipp auf die Nachricht öffnen sich die Erinnerungseinstellungen.

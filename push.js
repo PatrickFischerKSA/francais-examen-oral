@@ -110,5 +110,16 @@ const phonePush=(()=>{
    await send(prefs,true)
   }catch{message('Bitte Push-Einstellungen prüfen.')}
  }
- return {supported,needsInstall,enable,disable,restore,send,active:()=>!!read(),warning:()=>warning}
+ async function test(){
+  if(!supported||Notification.permission!=='granted')throw Error('inactive')
+  const reg=await worker()
+  const live=await reg.pushManager.getSubscription()
+  const sub=read()
+  if(!sub||!live||live.toJSON().endpoint!==sub.endpoint)throw Error('inactive')
+  await queue
+  const result=await request('/test',{sub})
+  if(!Number.isFinite(result.at))throw Error('missing schedule')
+  return result.at
+ }
+ return {supported,needsInstall,enable,disable,restore,send,test,active:()=>!!read(),warning:()=>warning}
 })()

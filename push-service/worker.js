@@ -38,7 +38,7 @@ export default {
   if(path==='/key'&&req.method==='GET')return reply(200,{key:env.PUBLIC_KEY})
   if(req.headers.get('Origin')!==origin)return reply(403)
   if(req.method==='OPTIONS')return reply(200)
-  if(req.method!=='POST'||!['/sync','/delete'].includes(path)||req.headers.get('content-type')!=='application/json')return reply(400)
+  if(req.method!=='POST'||!['/sync','/delete','/test'].includes(path)||req.headers.get('content-type')!=='application/json')return reply(400)
   if(Number(req.headers.get('content-length')||Infinity)>4096)return reply(413)
   let data
   try{
@@ -66,30 +66,64 @@ export class Device{
     await this.store.deleteAll()
     return reply(200,{deleted:true})
    }
+   if(new URL(req.url).pathname==='/test'){
+    if(!old||old.sub.keys.p256dh!==sub.keys.p256dh)return reply(409)
+    const now=Date.now()
+    if(old.testAt&&old.testAt>now)return reply(200,{at:old.testAt})
+    if(old.testRequested&&now-old.testRequested<60000)return reply(429)
+    old.testRequested=now
+    old.testAt=now+30000
+    old.dailyAt??=await this.store.getAlarm()??next(now,old)
+    await this.schedule(old)
+    return reply(200,{at:old.testAt})
+   }
    const now=Date.now(),{day}=local(now,zone)
-   const r={sub,time,zone,updated:now,sent:old?.sent||'',done:done===day?day:old?.done||'',mute:mute===day?day:old?.mute||''}
-   const alarm=next(now,r)
-   await this.store.put('record',r)
-   await this.store.setAlarm(alarm)
-   return reply(200,{next:alarm})
+   const r={...old,sub,time,zone,updated:now,sent:old?.sent||'',done:done===day?day:old?.done||'',mute:mute===day?day:old?.mute||''}
+   r.dailyAt=next(now,r)
+   await this.schedule(r)
+   return reply(200,{next:r.dailyAt})
   })
+ }
+ // A device has one alarm. Keep both deadlines so neither replaces the other.
+ async schedule(record){
+  await this.store.put('record',record)
+  await this.store.setAlarm(Math.min(record.dailyAt,record.testAt??Infinity))
+ }
+ async deliver(r,data,topic,ttl){
+  const vapid={subject:origin+'/francais-examen-oral/',publicKey:this.env.PUBLIC_KEY,privateKey:this.env.PRIVATE_KEY}
+  const payload=await buildPushPayload({data,options:{ttl,topic,urgency:topic==='francais-test'?'high':'normal'}},r.sub,vapid)
+  const current=await this.store.get('record')
+  if(!current||current.sub.keys.auth!==r.sub.keys.auth)return
+  if(data.kind!=='test'&&(current.updated!==r.updated||[current.done,current.mute,current.sent].includes(data.day)))return
+  return fetch(r.sub.endpoint,{...payload,redirect:'error'})
  }
  async alarm(){
   const r=await this.store.get('record')
   if(!r)return
   const now=Date.now(),{day,time}=local(now,r.zone)
   if(now-r.updated>90*86400000)return this.store.deleteAll()
-  if(time<r.time||[r.done,r.sent,r.mute].includes(day))return this.store.setAlarm(next(now,r))
-  const vapid={subject:origin+'/francais-examen-oral/',publicKey:this.env.PUBLIC_KEY,privateKey:this.env.PRIVATE_KEY}
-  const payload=await buildPushPayload({data:{day,expires:now+600000},options:{ttl:600,topic:'francais-daily',urgency:'normal'}},r.sub,vapid)
-  const current=await this.store.get('record')
-  if(!current||current.updated!==r.updated||current.done===day||current.mute===day)return
-  const response=await fetch(r.sub.endpoint,{...payload,redirect:'error'})
+  if(r.testAt&&r.testAt<=now){
+   // Consume the one-shot request before sending. A failed test must not
+   // cancel tomorrow's reminder or result in repeated test messages.
+   const expires=r.testAt+180000
+   delete r.testAt
+   r.dailyAt??=next(now,r)
+   await this.schedule(r)
+   if(now<expires)await this.deliver(r,{kind:'test',expires},'francais-test',180)
+   return
+  }
+  if((r.dailyAt&&now<r.dailyAt)||time<r.time||[r.done,r.sent,r.mute].includes(day)){
+   if(!r.dailyAt||r.dailyAt<=now)r.dailyAt=next(now,r)
+   return this.schedule(r)
+  }
+  const response=await this.deliver(r,{day,expires:now+600000},'francais-daily',600)
+  if(!response)return
   const latest=await this.store.get('record')
   if(!latest||latest.updated!==r.updated)return
   if([404,410].includes(response.status))return this.store.deleteAll()
-  if(!response.ok&&(response.status>=500||response.status===429))throw Error('Push service temporarily unavailable')
-  if(response.ok){latest.sent=day;await this.store.put('record',latest)}
-  await this.store.setAlarm(next(Date.now(),latest))
+  if(response.status>=500||response.status===429)throw Error('Push service temporarily unavailable')
+  if(response.ok)latest.sent=day
+  latest.dailyAt=next(Date.now(),latest)
+  await this.schedule(latest)
  }
 }

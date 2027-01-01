@@ -17,10 +17,45 @@
  function save(){
   try{localStorage.setItem(key,JSON.stringify(settings));stored=true}catch{stored=false}
  }
+ const testButton=by('pushTest'),testStatus=by('pushTestStatus')
+ let pendingTest=false,scheduledAt=0
+ function testReady(){
+  const ready=phonePush.supported&&Notification.permission==='granted'&&settings.notify&&phonePush.active()&&enabled.checked&&notify.checked
+  testButton.disabled=!ready||pendingTest||by('reminderSave').disabled||scheduledAt>Date.now()
+  if(!ready){
+   scheduledAt=0
+   testStatus.textContent='Aktiviere zuerst Push auf diesem Gerät und speichere die Einstellungen.'
+  }else if(scheduledAt){
+   testStatus.textContent=scheduledAt>Date.now()?
+    'Test eingeplant. Schliesse jetzt die Übungsseite oder die App. Die Nachricht sollte gegen '+new Date(scheduledAt).toLocaleTimeString('de-CH')+' Uhr eintreffen.':
+    'Die geplante Zeit ist vorbei. Keine Nachricht erhalten? Prüfe Internet, Mitteilungen und den Fokusmodus. Der Empfang kann etwas dauern.'
+  }else if(!pendingTest)testStatus.textContent='Warte nach dem Tippen auf die Bestätigung und schliesse dann die Seite.'
+ }
+ testButton.onclick=async()=>{
+  if(testButton.disabled)return
+  pendingTest=true
+  testButton.disabled=true
+  testStatus.textContent='Test wird eingeplant …'
+  try{
+   scheduledAt=await phonePush.test()
+   pendingTest=false
+   testReady()
+   setTimeout(()=>{if(preferences.open)testReady()},Math.max(0,scheduledAt-Date.now())+250)
+  }catch(error){
+   pendingTest=false
+   scheduledAt=0
+   testReady()
+   testStatus.textContent=error.message==='Push 429'?'Bitte warte eine Minute zwischen zwei Tests.':
+    error.message==='inactive'||error.message==='Push 409'?'Bitte aktiviere Push erneut und speichere die Einstellungen.':
+    'Keine Bestätigung erhalten. Prüfe deine Verbindung und versuche es erneut.'
+  }
+ }
+ notify.onchange=testReady
  function support(){
   const blocked=!phonePush.supported||Notification.permission==='denied'
   notify.disabled=!enabled.checked||blocked
   if(notify.disabled)notify.checked=false
+  testReady()
   by('reminderSupport').textContent=phonePush.needsInstall?
    'Auf dem iPhone ab iOS 16.4 zuerst in Safari über Teilen → Zum Home-Bildschirm installieren. Öffne dann das neue Symbol und aktiviere Push in der App.':
    blocked?'Push ist blockiert oder wird hier nicht unterstützt. Prüfe die Mitteilungseinstellungen.':
@@ -77,6 +112,7 @@
   const requested=notify.checked&&enabled.checked&&phonePush.supported
   const button=by('reminderSave')
   button.disabled=true
+  testReady()
   by('reminderResult').textContent='Speichere …'
   const next={...settings,enabled:enabled.checked,time:time.value,notify:false}
   if(next.time!==settings.time||!settings.enabled)delete next.dismissed
@@ -144,7 +180,7 @@
  addEventListener('hashchange',followLink)
  addEventListener('storage',e=>{if(!e.key||e.key===key)read();check()})
  addEventListener('dailyrefresh',()=>{check();sync()})
- navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='open-daily-training')start()})
+ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='open-daily-training')start();if(e.data==='open-reminder'&&!busy&&!training&&!preferences.open)open()})
  addEventListener('online',()=>phonePush.restore(settings))
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){read();check()}})
  for(const modal of document.querySelectorAll('dialog'))modal.addEventListener('close',check)
