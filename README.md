@@ -49,3 +49,15 @@ Klicke auf einen orange markierten Laut oder in der Auswertung auf «Laut üben�
 Für jeden Versuch wird der ausgewählte Laut im Zielwort erneut mit der Aufnahme verglichen. Bei mehreren Vorkommen müssen für Grün alle passen. Unsichere Vergleiche bleiben offen. Einzelne kurze Wörter sind für das Modell besonders schwierig, deshalb ist «Je dis …» voreingestellt. Die Bewertungen sind Übungshinweise.
 
 Der Trainer verwendet das vorhandene Lautmodell. Er behält die letzten vier Ergebnisse pro Thema, Laut und Wort bis zum Neuladen oder Zurücksetzen des Themas. Die Übungsaufnahme wird beim nächsten Versuch, beim Wortwechsel und beim Schliessen verworfen. Die ursprünglichen Satzaufnahmen und ihre Bewertung bleiben erhalten.
+
+## Lernstatistik
+
+Über «Lernstatistik» sind die letzten sieben Kalendertage als Balkendiagramm und alle bisherigen Übungstage pro Laut abrufbar. Ein Klick auf den Laut öffnet die Tageswerte. «Üben» startet den Trainer. «Alle Laute trainieren» funktioniert auch ohne vorherige Satzaufnahme.
+
+Die Statistik beginnt mit der ersten auswertbaren Lautanalyse ab dieser Version. Pro Satzaufnahme und Laut zählt höchstens eine Bewertung. Orange hat Vorrang, andernfalls zählt ein grüner Treffer. Graue Stellen bleiben offen. Bei erneuter Analyse derselben Aufnahme nach einer Textänderung ersetzt das Ergebnis den bisherigen Eintrag. Im Trainer zählt pro Versuch nur der Ziellaut.
+
+- **Sicher** bedeutet mindestens vier Treffer in den letzten fünf eindeutigen Bewertungen, zuletzt ein Treffer und mindestens zwei lokale Kalendertage mit Treffern insgesamt.
+- **Gezielt üben** gilt bei einer zuletzt orangefarbenen Bewertung oder weniger als vier Treffern in fünf Bewertungen.
+- **Weiter festigen** umfasst alle anderen bewerteten Laute.
+
+Die Einteilung ist eine Übungshilfe. Die Statistik speichert im lokalen Browserspeicher nur Datum, zufällige Kennung sowie Laut und Bewertung. Es gibt keine Synchronisation. Wer dasselbe Browserprofil nutzt, teilt den Lernstand. «Neu beginnen» behält die Statistik. «Statistik löschen» entfernt sie getrennt von den Antworten. Das Löschen der Websitedaten entfernt auch den Lernstand.

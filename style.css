@@ -57,3 +57,46 @@ dialog{width:560px;max-width:94%;max-height:90dvh}.entry{padding:10px 0;border-t
 #trainer #trainFeedback.ok,#trainer #trainHistory .ok{background:#dcf3e9;color:#15675e}
 #trainer #trainFeedback.practice,#trainer #trainHistory .practice{background:#fff0d8;color:#81340e;display:block}
 #trainer #trainHistory .practice{display:inline-block}
+#openStats{background:#1a3659;color:white;gap:7px}
+#stats{width:640px}
+#stats h3{font-size:17px;margin:18px 0 6px}
+#totals,.weekGrid{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+#totals>div{text-align:center;border-radius:14px;padding:12px 3px;background:#edf2f6;font-size:14px}
+#totals>div:nth-child(2),.hit{background:#dcf3e9;color:#15675e}
+#totals>div:last-child,.miss{background:#fff0d8;color:#81340e}
+#totals b{display:block;font:700 28px Georgia;margin-bottom:4px}
+#week{margin-top:18px}
+.weekGrid{grid-template-columns:repeat(7,1fr);margin:12px 0 4px}
+.dayColumn{text-align:center;font-size:13px}
+.dayBar{height:46px;background:#edf2f6;display:flex;align-items:end;border-radius:6px;overflow:hidden;margin:4px 0}
+.dayFill{background:#399b90;width:100%;border-radius:6px;min-height:0}
+.dayColumn:last-child .dayFill{background:#1a3659}
+#criteria,.moreSounds{padding:12px;background:#f5f7f8;border-radius:12px;margin:14px 0}
+#criteria p{margin:8px 0}
+.statRow{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid #e3e8ea;padding:8px 0}
+.statRow details{flex:1;margin:0}
+.statRow summary{display:flex;align-items:center;gap:8px;min-height:38px}
+.statRow summary:before{content:'▸';color:#526075}
+.statRow details[open] summary:before{content:'▾'}
+.statRow summary b{font:700 19px Arial;color:#17334d}
+.statRow summary::-webkit-details-marker{display:none}
+.statRow button,.moreSounds button{font-size:14px;padding:10px 12px}
+.attempts{display:flex;gap:4px;margin-left:auto}
+.attempts span{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;font-weight:bold}
+.dayDetail{padding:4px 0 4px 18px}
+.moreSounds .choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#eraseStats{color:#96381c;background:white;padding-left:0}
+@media(max-width:910px){
+ nav{height:auto;flex-wrap:wrap;padding:12px 0;gap:8px}
+ nav b{width:auto;font-size:22px}nav span{font-size:14px}
+}
+@media(max-width:750px){
+ nav b{flex:1}nav b span{display:none}#openStats{font-size:13px;padding:10px}
+ nav select{flex-basis:55%}#progress{margin-left:auto}
+}
+@media(max-width:510px){
+ #totals>div{font-size:12px}#totals b{font-size:23px}
+ .statRow summary{flex-wrap:wrap;gap:5px}
+ .attempts{width:100%;padding-left:15px}
+ .statRow{align-items:flex-start}
+}

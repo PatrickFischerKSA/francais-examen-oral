@@ -140,6 +140,7 @@ function soundFeedback(container,voice,r,i,s,notes){
   const task=result.task
   task.then(data=>{
    if(data.error&&result.task===task)result.task=null
+   if(result.task===task&&data.items)learning.log(result,data.items)
    render(data)
   })
  }

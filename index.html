@@ -5,7 +5,7 @@
 <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h3c5 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
 <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
 </svg>
-<header><nav><b lang="fr"><i></i>Français <span>Examen oral</span></b><select aria-label="Thema wählen" id="topics"></select><strong id="progress"></strong></nav></header>
+<header><nav><b lang="fr"><i></i>Français <span>Examen oral</span></b><button id="openStats" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V12M11 19V5M18 19V9" stroke-width="3"/></svg>Lernstatistik</button><select aria-label="Thema wählen" id="topics"></select><strong id="progress"></strong></nav></header>
 <main><section id="hero"><div><small id="label"></small><h1 lang="fr"></h1><p id="prompt" lang="fr"></p><button id="draw"><svg><use href="#shuffle"/></svg>Neues Thema</button></div></section>
 <article><section class="paper"><div class="bar"><h2>Meine fünf Sätze</h2><strong id="count"></strong></div>
 <p>Sprich frei oder schreib zuerst und lies dann vor. Tippe auf das Mikrofon, um einen Satz aufzunehmen.
@@ -44,4 +44,18 @@
 <div id="trainHistory"></div>
 <div class="bar"><button id="trainBack">Zurück</button><button id="trainNext">Nächstes Wort →</button></div>
 </dialog>
-<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="app.js"></script></html>
+<dialog id="stats" aria-labelledby="statsTitle">
+<div class="bar"><small>MEINE AUSSPRACHE</small><button id="closeStats" aria-label="Statistik schliessen">✕</button></div>
+<h2 id="statsTitle">Meine Lernstatistik</h2>
+<p id="storageNote"></p>
+<div id="totals"></div>
+<div id="week"></div>
+<details id="criteria"><summary>Wie wird mein Lernstand berechnet?</summary>
+<p>In jeder Aufnahme zählt ein Laut einmal. Sobald er an einer Stelle orange ist, zählt er als Übungshinweis. Sonst zählt ein grüner Treffer. Graue Stellen bleiben unbewertet.</p>
+<p><b>Sicher</b> bedeutet mindestens vier Treffer in den letzten fünf Bewertungen, zuletzt ein Treffer und passende Ergebnisse an mindestens zwei Tagen.</p>
+<p><b>Gezielt üben</b> bedeutet zuletzt orange oder weniger als vier Treffer in den letzten fünf Bewertungen. <b>Weiter festigen</b> umfasst alle übrigen Fälle. Die Erkennung kann sich irren.</p>
+</details>
+<div id="statsList"></div>
+<div class="bar"><button id="eraseStats">Statistik löschen</button><button id="statsBack">Zurück</button></div>
+</dialog>
+<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="stats.js"></script><script src="app.js"></script></html>

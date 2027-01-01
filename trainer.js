@@ -94,6 +94,7 @@ function assess(data,p,word){
  }else{
   trainMessage('Noch offen · /'+p+'/ war nicht sicher zuzuordnen. Sprich langsam in einem ruhigen Raum oder versuche ein anderes Beispielwort.',state)
  }
+ if(state!=='skip')learning.log({},[{p,state}])
  const key=trainKey()
  historyByWord.set(key,[...(historyByWord.get(key)||[]).slice(-3),state])
  showHistory()
