@@ -8,12 +8,13 @@
 <header><nav><b lang="fr"><i></i>Français <span>Examen oral</span></b><select aria-label="Thema wählen" id="topics"></select><strong id="progress"></strong></nav></header>
 <main><section id="hero"><div><small id="label"></small><h1 lang="fr"></h1><p id="prompt" lang="fr"></p><button id="draw"><svg><use href="#shuffle"/></svg>Neues Thema</button></div></section>
 <article><section class="paper"><div class="bar"><h2>Meine fünf Sätze</h2><strong id="count"></strong></div>
-<p>Schreib oder sprich pro Zeile einen Satz auf Französisch.</p>
+<p>Sprich frei oder schreib zuerst und lies dann vor. Tippe auf das Mikrofon, um einen Satz aufzunehmen.
+</p><details><summary>Wie funktioniert die Rückmeldung?</summary>Ändere den erkannten Text, wenn du etwas anderes sagen wolltest. Mit dem Mikrofon wiederholst du den Satz. Ein Klick auf einen Korrekturvorschlag ändert den Text. Die Grammatikprüfung kann Fehler übersehen. Die Spracherkennung vergleicht Wörter und kann sich verhören. Sie bewertet keine einzelnen Laute. Beim ersten Sprechen lädt sie ca. 45 MB.</details>
 <div id="rows"></div><div id="status" role="status"></div>
 <div class="bar"><button id="reset">Neu beginnen</button><button id="done">Runde abschliessen ✓</button></div></section>
 <aside><section><div class="bar"><h2>Leitfragen</h2><button id="listen" title="Fragen vorlesen" aria-label="Fragen vorlesen"><svg><use href="#sound"/></svg></button></div>
 <ol lang="fr"></ol><button id="help" aria-expanded="false">＋ Satzanfänge zeigen</button></section>
 <section class="timer"><div class="bar"><h3>Prüfungsmodus</h3><b id="clock">05:00</b></div><p id="phase">5 Min. Vorbereitung · 5 Min. Sprechen</p><button id="start">Timer starten</button> <button id="stop" hidden>Zurücksetzen</button></section></aside></article>
-<footer>Deine Texte und dein Fortschritt bleiben in diesem Browser. Aufnahmen bleiben nur bis zum Neuladen oder Schliessen der Seite erhalten.</footer></main>
-<dialog><h2 lang="fr">Bravo !</h2><p>Du hast fünf Antworten gesammelt. Prüfe selbst, ob jeder Satz ein Verb enthält und zum Thema passt.</p><div class="bar"><button id="back">Zurück</button><button id="next">Nächstes Thema →</button></div></dialog>
-<script src="app.js"></script></html>
+<footer>Deine Texte (auch erkannte Sätze) und dein Fortschritt bleiben in diesem Browser. Aufnahmen bleiben nur bis zum Neuladen oder Schliessen der Seite erhalten.</footer></main>
+<dialog><h2>Deine fünf Sätze</h2><p>Prüfe die Hinweise und vergleiche die erkannten Wörter mit deiner Aufnahme.</p><div id="summary"></div><div class="bar"><button id="back">Zurück</button><button id="next">Nächstes Thema →</button></div></dialog>
+<script src="feedback.js"></script><script src="app.js"></script></html>

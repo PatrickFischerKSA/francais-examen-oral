@@ -11,3 +11,11 @@ ol{padding:0;counter-reset:q;margin:10px 0 16px}li{display:flex;align-items:base
  h1{max-width:51%;text-wrap:balance}
  #hero{background-size:100% 100%,58% auto,auto;background-position:center,right center,center}
 }
+.answer{border-bottom:1px solid #dee3e8}.row{border:0}.paper,article>*{min-width:0}
+details,.feedback,.entry{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+details{color:#3b5a73;margin-bottom:6px}summary{cursor:pointer;font-weight:600}
+.feedback:not(:empty){padding:0 0 12px 4px}.feedback button,.player button{display:inline-flex;padding:6px 10px;margin:3px;font-size:13px}
+.good{color:#17635e}.warn{color:#984320}.issue,.voice:not(:empty){padding:10px 12px;border-radius:10px;margin:6px 0;background:#fff2de}
+.issue button{background:#fff;border:1px solid #d8c69e}.voice:not(:empty){background:#eaf5f4}.voice button{background:white}
+.player,.practice{display:flex;align-items:center;gap:6px;margin-bottom:6px}.practice button{flex:none;max-width:45%;overflow-wrap:anywhere}
+dialog{width:560px;max-width:94%;max-height:90dvh}.entry{padding:10px 0;border-top:1px solid #dee3e8}.entry div:last-child{color:#17635e}

@@ -34,7 +34,7 @@ const $=s=>document.querySelector(s), by=id=>$('#'+id)
 const key='examen-oral-v1'
 let data={}
 try{data=JSON.parse(localStorage.getItem(key))||{}}catch{}
-const rounds=topics.map((t,i)=>({texts:Array(5).fill(''),done:false,...data[i],clips:Array(5).fill(null)}))
+const rounds=topics.map((t,i)=>({texts:Array(5).fill(''),done:false,...data[i],clips:Array(5).fill(null),speech:[],notes:[]}))
 let index=0, hints=false, busy=false, recording=null
 const statusMsg=m=>by('status').textContent=m
 function save(){
@@ -49,7 +49,7 @@ function update(){
   const ok=!!r.clips[i]||valid(r.texts[i])
   row.classList.toggle('ok',ok)
   if(ok)count++
-  row.querySelectorAll('button,input').forEach(b=>b.disabled=busy&&b!==recording?.button)
+  row.parentElement.querySelectorAll('button,input').forEach(b=>b.disabled=busy&&b!==recording?.button)
  })
  by('count').textContent=count+' / 5'
  by('progress').textContent=rounds.filter(r=>r.done).length+' / 5 geübt'
@@ -75,35 +75,35 @@ by('listen').onclick=()=>{
 }
 function clearClip(r,i){
  if(r.clips[i])URL.revokeObjectURL(r.clips[i])
- r.clips[i]=null
+ r.clips[i]=null;r.speech[i]=null
 }
 function rows(){
  const r=rounds[index]
  by('rows').replaceChildren()
  r.texts.forEach((s,i)=>{
- const line=document.createElement('div')
- line.className='row'
- line.innerHTML='<span>'+(i+1)+'</span>'
- const field=document.createElement(r.clips[i]?'audio':'input')
- field.setAttribute('aria-label','Satz '+(i+1))
- if(r.clips[i]){
- field.controls=true;field.src=r.clips[i]
- }else{
- field.lang='fr';field.placeholder='Écris ta phrase ici…';field.value=s
- field.oninput=()=>{r.texts[i]=field.value;update();save()}
- field.onkeydown=e=>{if(e.key==='Enter')line.nextElementSibling?.querySelector('input')?.focus()}
- }
- const button=document.createElement('button')
- button.title=r.clips[i]?'Aufnahme löschen und Text anzeigen':'Satz '+(i+1)+' aufnehmen'
- button.setAttribute('aria-label',button.title)
- button.innerHTML=r.clips[i]?'✕':'<svg><use href="#mic"/></svg>'
- button.onclick=()=>{
- if(r.clips[i]){
- if(confirm('Diese Aufnahme löschen?')){clearClip(r,i);rows()}
- }else if(recording)recording.stop()
- else record(button,r,i)
- }
- line.append(field,button);by('rows').append(line)
+  const container=node('div','','answer')
+  const line=node('div','','row')
+  const field=document.createElement('input')
+  field.setAttribute('aria-label','Satz '+(i+1))
+  field.lang='fr';field.placeholder='Écris ta phrase ici…';field.value=s;field.maxLength=500
+  field.onkeydown=e=>{if(e.key==='Enter')container.nextElementSibling?.querySelector('input')?.focus()}
+  const button=action('',()=>recording?recording.stop():record(button,r,i))
+  button.title=r.clips[i]?'Satz erneut aufnehmen':'Satz '+(i+1)+' aufnehmen'
+  button.setAttribute('aria-label',button.title)
+  button.innerHTML='<svg><use href="#mic"/></svg>'
+  line.append(node('span',i+1),field,button)
+  container.append(line)
+  if(r.clips[i]){
+   const player=node('div','','player')
+   const audio=document.createElement('audio')
+   audio.controls=true;audio.src=r.clips[i];audio.setAttribute('aria-label','Aufnahme '+(i+1))
+   player.append(audio,action('Löschen',()=>{
+    if(confirm('Aufnahme löschen und Text behalten?')){clearClip(r,i);rows()}
+   }))
+   container.append(player)
+  }
+  by('rows').append(container)
+  checkLine(container,field,r,i)
  })
  update()
 }
@@ -121,9 +121,28 @@ async function record(button,r,i){
  stream=await navigator.mediaDevices.getUserMedia({audio:true})
  const rec=new MediaRecorder(stream),chunks=[]
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
- rec.onstop=()=>{
- if(chunks.length)r.clips[i]=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||chunks[0].type}))
- finish(chunks.length?'':'Keine Aufnahme. Versuche es noch einmal.')
+ rec.onstop=async()=>{
+  clearTimeout(timeout)
+  stream.getTracks().forEach(t=>t.stop())
+  recording=null;button.disabled=true;button.textContent='…'
+  if(!chunks.length)return finish('Keine Aufnahme. Versuche es noch einmal.')
+  const blob=new Blob(chunks,{type:rec.mimeType||chunks[0].type})
+  clearClip(r,i)
+  r.clips[i]=URL.createObjectURL(blob)
+  statusMsg('Prüfe deine Aufnahme … Beim ersten Mal lädt das Sprachmodell (ca. 45 MB).')
+  let limit
+  try{
+   const words=await Promise.race([transcribe(blob),new Promise((_,reject)=>{limit=setTimeout(reject,90000)})])
+   const free=!r.texts[i].trim()
+   if(free&&words.length){
+    const text=words.map(w=>w.word).join(' ')
+    r.texts[i]=text[0].toUpperCase()+text.slice(1)+'.'
+    save()
+   }
+   r.speech[i]={words,free,initial:r.texts[i]}
+  }catch{
+   r.speech[i]={error:'Spracherkennung nicht verfügbar. Prüfe die Verbindung und versuche es erneut. Du kannst den Satz auch eintippen.'}
+  }finally{clearTimeout(limit);finish('')}
  }
  rec.onerror=()=>statusMsg('Fehler bei der Aufnahme.')
  rec.start()
@@ -159,7 +178,7 @@ by('reset').onclick=()=>{
  show(index);save()
 }
 by('done').onclick=()=>{
- rounds[index].done=true;save();update();resetTimer();$('dialog').showModal()
+ rounds[index].done=true;save();update();resetTimer();summary();$('dialog').showModal()
 }
 by('back').onclick=()=>$('dialog').close()
 by('next').onclick=()=>{$('dialog').close();draw()}
