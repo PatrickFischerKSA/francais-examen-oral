@@ -38,7 +38,7 @@ export default {
   if(path==='/key'&&req.method==='GET')return reply(200,{key:env.PUBLIC_KEY})
   if(req.headers.get('Origin')!==origin)return reply(403)
   if(req.method==='OPTIONS')return reply(200)
-  if(req.method!=='POST'||!['/sync','/delete','/test'].includes(path)||req.headers.get('content-type')!=='application/json')return reply(400)
+  if(req.method!=='POST'||!['/sync','/delete','/test','/status'].includes(path)||req.headers.get('content-type')!=='application/json')return reply(400)
   if(Number(req.headers.get('content-length')||Infinity)>4096)return reply(413)
   let data
   try{
@@ -66,11 +66,16 @@ export class Device{
     await this.store.deleteAll()
     return reply(200,{deleted:true})
    }
+   if(new URL(req.url).pathname==='/status'){
+    if(!old||old.sub.keys.p256dh!==sub.keys.p256dh)return reply(409)
+    return reply(200,{at:old.testRequested?old.testRequested+30000:null,state:old.testState||'unknown'})
+   }
    if(new URL(req.url).pathname==='/test'){
     if(!old||old.sub.keys.p256dh!==sub.keys.p256dh)return reply(409)
     const now=Date.now()
     if(old.testAt&&old.testAt>now)return reply(200,{at:old.testAt})
     if(old.testRequested&&now-old.testRequested<60000)return reply(429)
+    old.testState='scheduled'
     old.testRequested=now
     old.testAt=now+30000
     old.dailyAt??=await this.store.getAlarm()??next(now,old)
@@ -105,11 +110,26 @@ export class Device{
   if(r.testAt&&r.testAt<=now){
    // Consume the one-shot request before sending. A failed test must not
    // cancel tomorrow's reminder or result in repeated test messages.
-   const expires=r.testAt+180000
+   const at=r.testAt,expires=at+180000
+   r.testState=now<expires?'sending':'expired'
    delete r.testAt
    r.dailyAt??=next(now,r)
    await this.schedule(r)
-   if(now<expires)await this.deliver(r,{kind:'test',expires},'francais-test',180)
+   if(now>=expires)return
+   let state='failed'
+   try{
+    const response=await this.deliver(r,{kind:'test',at,expires},'francais-test',180)
+    if(!response)return
+    const code=response.status
+    state=response.ok?'accepted':[404,410].includes(code)?'invalid':
+     code===429?'limited':[401,403].includes(code)?'credentials':code>=500?'unavailable':'rejected'
+   }catch{state='failed'}
+   await this.ctx.blockConcurrencyWhile(async()=>{
+    const latest=await this.store.get('record')
+    if(!latest||latest.testRequested!==r.testRequested)return
+    latest.testState=state
+    await this.store.put('record',latest)
+   })
    return
   }
   if((r.dailyAt&&now<r.dailyAt)||time<r.time||[r.done,r.sent,r.mute].includes(day)){

@@ -18,6 +18,7 @@
 <div><b>On y va ?</b><div id="reminderText"></div></div>
 <button id="reminderStart">Zum Training →</button><button id="reminderDismiss">Heute ausblenden</button>
 </div>
+<button id="diagnosticLink" hidden></button>
 <article><section class="paper"><div class="bar"><h2>Meine fünf Sätze</h2><strong id="count"></strong></div>
 <p>Sprich frei oder schreib zuerst und lies dann vor. Tippe auf das Mikrofon, um einen Satz aufzunehmen.
 </p><details><summary>Wie funktioniert die Rückmeldung?</summary>Ändere den erkannten Text, wenn du etwas anderes sagen wolltest. Mit dem Mikrofon wiederholst du den Satz. Ein Klick auf einen Korrekturvorschlag ändert den Text. Die Grammatikprüfung kann Fehler übersehen. Die Spracherkennung vergleicht Wörter und kann sich verhören. Beim ersten Sprechen lädt sie ca. 45 MB. Tippe auf einen orange markierten Laut, um ihn im Aussprachetrainer nachzusprechen. Die zusätzliche Lautanalyse vergleicht deine Aufnahme direkt mit der Aussprache des eingegebenen Satzes. Bei freiem Sprechen prüfst du zuerst die Mitschrift. Verwende kurze Sätze bis 15 Sekunden und schreibe Zahlen aus. Bei Namen, Bindungen zwischen Wörtern und regionalen Varianten kann der Vergleich ungenau sein.</details>
@@ -111,6 +112,10 @@
 <p>Teste den Empfang auf diesem Gerät. Der Test funktioniert auch nach dem Training.</p>
 <button id="pushTest" type="button" disabled>Test in 30 Sekunden senden</button>
 <p id="pushTestStatus" role="status"></p>
+<div id="diagnostic">
+<div class="bar"><b>Push-Diagnose</b><button id="runDiagnostic">Erneut prüfen</button></div>
+<div id="diagnosticResult" role="status"></div>
+</div>
 </div>
 <h3>Optionaler Kalendertermin</h3>
 <p>Lade den täglichen Termin mit Trainingslink herunter. Öffne die Datei im Kalender und prüfe, ob die Erinnerung zum Terminbeginn aktiviert ist.</p>
@@ -118,4 +123,4 @@
 <p id="calendarResult" role="status"></p>
 <p>Der Kalender erinnert täglich, auch wenn du schon geübt hast. Ändere oder lösche den importierten Termin direkt im Kalender.</p>
 </dialog>
-<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="stats.js"></script><script src="app.js"></script><script src="streak.js"></script><script src="daily.js"></script><script src="push.js"></script><script src="reminder.js"></script></html>
+<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="stats.js"></script><script src="app.js"></script><script src="streak.js"></script><script src="daily.js"></script><script src="push.js"></script><script src="diagnosis.js"></script><script src="reminder.js"></script></html>

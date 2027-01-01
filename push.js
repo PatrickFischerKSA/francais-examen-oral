@@ -121,5 +121,20 @@ const phonePush=(()=>{
   if(!Number.isFinite(result.at))throw Error('missing schedule')
   return result.at
  }
- return {supported,needsInstall,enable,disable,restore,send,test,active:()=>!!read(),warning:()=>warning}
+ async function diagnose(last){
+  const sub=read()
+  if(!sub)return 'off'
+  const reg=await navigator.serviceWorker.getRegistration('./')
+  if(!reg?.active)return 'worker'
+  const live=await reg.pushManager.getSubscription()
+  if(!live||live.toJSON().endpoint!==sub.endpoint)return 'invalid'
+  const cache=await caches.open(tag)
+  const response=await cache.match(new URL('last-test-receipt',location.href))
+  const receipt=response&&await response.json()
+  if(last&&receipt?.at===last)return {at:last,device:receipt.state}
+  if(!navigator.onLine)throw Error('offline')
+  const status=await request('/status',{sub})
+  return {...status,device:receipt?.at===status.at?receipt?.state:null}
+ }
+ return {supported,apple,needsInstall,enable,disable,restore,send,test,diagnose,active:()=>!!read(),warning:()=>warning}
 })()

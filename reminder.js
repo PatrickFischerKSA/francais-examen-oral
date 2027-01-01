@@ -28,7 +28,7 @@
   }else if(scheduledAt){
    testStatus.textContent=scheduledAt>Date.now()?
     'Test eingeplant. Schliesse jetzt die Übungsseite oder die App. Die Nachricht sollte gegen '+new Date(scheduledAt).toLocaleTimeString('de-CH')+' Uhr eintreffen.':
-    'Die geplante Zeit ist vorbei. Keine Nachricht erhalten? Prüfe Internet, Mitteilungen und den Fokusmodus. Der Empfang kann etwas dauern.'
+    'Der Testzeitpunkt ist erreicht. Die Diagnose unten prüft den Empfang.'
   }else if(!pendingTest)testStatus.textContent='Warte nach dem Tippen auf die Bestätigung und schliesse dann die Seite.'
  }
  testButton.onclick=async()=>{
@@ -38,11 +38,13 @@
   testStatus.textContent='Test wird eingeplant …'
   try{
    scheduledAt=await phonePush.test()
+   diagnosis.remember(scheduledAt)
    pendingTest=false
    testReady()
    setTimeout(()=>{if(preferences.open)testReady()},Math.max(0,scheduledAt-Date.now())+250)
   }catch(error){
    pendingTest=false
+   diagnosis.failed(error)
    scheduledAt=0
    testReady()
    testStatus.textContent=error.message==='Push 429'?'Bitte warte eine Minute zwischen zwei Tests.':
@@ -70,6 +72,7 @@
   by('reminderResult').textContent=phonePush.warning()
   by('calendarResult').textContent=''
   preferences.showModal()
+  diagnosis.run()
   preferences.scrollTop=0
  }
  function start(){
@@ -127,6 +130,8 @@
   active?.close();active=null
   settings=next
   save()
+  if(!requested&&ok)diagnosis.remember(0)
+  else diagnosis.run(true)
   notify.checked=settings.notify
   support()
   check()
@@ -171,6 +176,11 @@
  }
  function followLink(){
   const hash=location.hash
+  if(hash==='#diagnose'&&!busy&&!training){
+   history.replaceState(null,'',location.pathname+location.search)
+   diagnosis.reveal()
+   return
+  }
   if(hash==='#training'||hash==='#erinnerung'){
    history.replaceState(null,'',location.pathname+location.search)
    if(hash==='#erinnerung'&&!busy&&!training)open()
@@ -184,7 +194,7 @@
  addEventListener('online',()=>phonePush.restore(settings))
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){read();check()}})
  for(const modal of document.querySelectorAll('dialog'))modal.addEventListener('close',check)
- read();followLink();check();phonePush.restore(settings)
+ read();followLink();check();phonePush.restore(settings).finally(()=>diagnosis.run())
  setInterval(check,15000)
  setInterval(sync,60000)
 })()

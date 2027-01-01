@@ -106,3 +106,11 @@ Für Updates in `push-service` mit Node.js 24 die Befehle `npm ci`, `npm test` u
 3. Die Meldung «Français · Testbenachrichtigung» bestätigt den Empfang auf diesem Gerät. Die Anzeige in der App bestätigt nur die Planung. Bei Problemen Internetverbindung, Mitteilungsberechtigung und Fokusmodus prüfen.
 
 Der Worker sendet einmalig an die gespeicherte Anmeldung. Der Test ist unabhängig von Tagesabschluss, ausgeblendeter Erinnerung und Trainingsserie. Weitere Klicks vor dem Versand behalten den Termin bei. Zwischen zwei Testaufträgen muss mindestens eine Minute liegen. Abmelden vor dem Versand löscht den Auftrag. Die Testmeldung verfällt nach drei Minuten. Bei einem Tipp auf die Nachricht öffnen sich die Erinnerungseinstellungen.
+
+## Automatische Push-Diagnose
+
+Die [Push-Diagnose](https://patrickfischerksa.github.io/francais-examen-oral/#diagnose) prüft Installation, Mitteilungsberechtigung, aktive Push-Anmeldung und den Status des letzten Tests. Nach dem Schliessen der App dieselbe Installation erneut öffnen. Die Diagnose läuft beim Zurückkehren automatisch und lässt sich über «Erneut prüfen» aktualisieren. Sie versendet selbst keine Nachricht.
+
+Der Versanddienst speichert pro Anmeldung nur den letzten Testzeitpunkt und dessen Versandstatus. Die Statusabfrage erfordert die passende Push-Anmeldung. Die Bestätigung des Empfangs, der Anzeigeanforderung und eines möglichen Antippens bleibt lokal im Browser. Eine Annahme beim Push-Dienst beweist keinen Empfang. Auch eine erfolgreiche Anzeigeanforderung belegt kein sichtbares Banner. Fokusmodus, Stummschaltung und Betriebssystemeinstellungen werden nicht ausgelesen.
+
+Bei einem fehlenden Empfang öffne die App nach rund einer Minute erneut. Drei Minuten nach dem geplanten Test meldet die Diagnose bei fehlender Bestätigung, dass der Test nicht sicher zugestellt wurde. Prüfe die Gerätehinweise und bei Bedarf die [Apple-Hilfe](https://support.apple.com/de-ch/108781) oder die [Chrome-Hilfe für Android](https://support.google.com/chrome/answer/3220216?hl=de&co=GENIE.Platform%3DAndroid).

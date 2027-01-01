@@ -85,3 +85,27 @@ test('a delayed device test survives sync, fires after completion and leaves tom
  await obj.alarm()
  assert.equal(calls.length,2)
 })
+
+test('diagnostics distinguish acceptance, expiration, provider and network errors without exposing subscriptions',async t=>{
+ const sub={endpoint:'https://web.push.apple.com/example-test-device',keys:{auth:randomBytes(16).toString('base64url'),p256dh:keys().PUBLIC_KEY}}
+ let now=Date.parse('2026-03-29T16:30Z'),code
+ const store=new Map()
+ store.put=store.set
+ store.setAlarm=n=>store.next=n
+ const obj=new Device({storage:store,blockConcurrencyWhile:fn=>fn()},keys())
+ t.mock.method(Date,'now',()=>now)
+ t.mock.method(globalThis,'fetch',async()=>{if(!code)throw Error();return new Response(null,{status:code})})
+ const send=(path,subscription=sub)=>obj.fetch(new Request('https://device/'+path,{method:'POST',body:JSON.stringify({...r,sub:subscription})}))
+ await send('sync')
+ assert.equal((await send('status',{...sub,keys:{...sub.keys,auth:'other'}})).status,403)
+ for(const [status,state] of [[201,'accepted'],[410,'invalid'],[403,'credentials'],[429,'limited'],[500,'unavailable'],[400,'rejected'],[0,'failed'],[null,'expired']]){
+  code=status
+  const {at}=await (await send('test')).json()
+  assert.deepEqual(await (await send('status')).json(),{at,state:'scheduled'})
+  now=at+(status===null?200000:0)
+  await obj.alarm()
+  await send('sync')
+  assert.deepEqual(await (await send('status')).json(),{at,state})
+  now+=61000
+ }
+})
