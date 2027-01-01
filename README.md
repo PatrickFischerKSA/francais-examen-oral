@@ -11,7 +11,7 @@ Fünf Themen mit je fünf Leitfragen, Satzanfängen und optionalem Timer. «Neue
 - Sprich bei leerem Feld frei. Prüfe die automatische Mitschrift und trage bei Abweichungen den gemeinten Wortlaut ein. Erst damit hat der Vergleich eine unabhängige Vorlage.
 - «Runde abschliessen» fasst alle fünf Rückmeldungen zusammen. Eine Aufnahme oder mindestens zwei Wortbestandteile pro Zeile genügen für den Zähler.
 
-Die Hinweise können unvollständig oder falsch sein. Der Wortvergleich misst Verständlichkeit nur indirekt. Er liefert keine Lautanalyse oder Note. Hintergrundgeräusche, Namen, Akzente und gleich klingende Wörter können die Ergebnisse beeinflussen. Die Grammatikprüfung beurteilt den angezeigten Text und prüft keinen Themenbezug.
+Die Hinweise können unvollständig oder falsch sein. Der Wortvergleich misst Verständlichkeit nur indirekt. Für die getrennte Lautanalyse gibt es eine eigene Option. Hintergrundgeräusche, Namen, Akzente und gleich klingende Wörter können die Ergebnisse beeinflussen. Die Grammatikprüfung beurteilt den angezeigten Text und prüft keinen Themenbezug.
 
 ## Betrieb und Datenschutz
 
@@ -27,3 +27,17 @@ Grammatik und Spracherkennung laufen auf dem Gerät. Beim ersten Sprechen lädt 
 ## Mustersätze
 
 Nach «Runde abschliessen» öffnet «Fünf Mustersätze» je eine einfache Beispielantwort pro Leitfrage. Mit ▷ lässt sich ein Satz anhören, mit «Alle vorlesen» die ganze Reihe. Die Vorlesefunktion nutzt die französische Sprachausgabe des Browsers. Für die Beispiele werden nur die vorgegebenen Sätze verwendet.
+
+## Individuelle Lautanalyse
+
+«Laute automatisch prüfen» aktivieren oder nach einer Aufnahme «Laute prüfen» wählen. Bei freiem Sprechen zuerst die Mitschrift überprüfen. Das Ziel ist der im Feld stehende Satz. Für eine aussagekräftige Rückmeldung deshalb am besten vor der Aufnahme schreiben. Eine Aufnahme bis 15 Sekunden verwenden, Zahlen ausschreiben und bei störendem Hintergrundgeräusch wiederholen.
+
+Das zusätzliche Modell und Wörterbuch laden beim ersten Einsatz rund 140 MB. Die Auswertung läuft in einem Web Worker auf dem Gerät. Der Browser benötigt ausreichend Arbeitsspeicher und WebAssembly mit SIMD. Der normale Wortvergleich bleibt davon unabhängig. Die Seite versendet keine Aufnahmen und speichert keine Lautprofile dauerhaft.
+
+Der Worker normalisiert das Audiosignal bei 16 kHz, verdichtet die CTC-Ausgabe zu Lauten und ordnet sie mit gewichteter Editierdistanz dem Wörterbuchtext zu. Er toleriert einige regionale Varianten, stumme e und Bindungen. Bei fehlender Übereinstimmung mit dem Satz entfällt die Wertung. Für orange Hinweise sind ein hoher Modellwert und passende Nachbarlaute erforderlich. «Meine Stelle» spielt die ungefähre Umgebung des erkannten Lauts ab. Die Übersicht zählt die Hinweise für die aktuelle Runde. Die Schwellen sind heuristisch, keine kalibrierte Benotung. Modellfehler, Akzente, mehrdeutige Wörter und abweichende Lautfolgen können die Einschätzung verfälschen. Der Gleitlaut /ɥ/ bleibt bei /yi/ offen.
+
+### Quellen der Lautanalyse
+
+- [Cnam-LMSSC/wav2vec2-french-phonemizer](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer) von Malo Olivier, Julien Hauret und Éric Bavu (2023), MIT. [Modellkarte](vendor/ipa/README.md). Für diese Seite nach ONNX exportiert, lineare Gewichte dynamisch auf 8 Bit quantisiert und in drei Dateien aufgeteilt. Die veröffentlichten Benchmarkwerte der Modellkarte beziehen sich auf das Original.
+- [ipa-dict fr_FR](https://github.com/open-dict-data/ipa-dict) von dohliam, [MIT](vendor/ipa/dict-license). Einzelwörter als JSON, jeweils erste Variante, mit Ergänzungen und Anpassungen.
+- [ONNX Runtime Web 1.22.0](https://github.com/microsoft/onnxruntime), [MIT](vendor/ipa/ort-license).

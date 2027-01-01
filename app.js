@@ -163,6 +163,7 @@ function show(i){
  statusMsg('');questions();rows()
 }
 topics.forEach((t,i)=>by('topics').add(new Option(t[1],i)))
+by('autoSounds').onchange=()=>{if(by('autoSounds').checked&&!busy)rows()}
 by('topics').onchange=e=>show(+e.target.value)
 function draw(){
  const others=topics.map((_,i)=>i).filter(i=>i!==index)

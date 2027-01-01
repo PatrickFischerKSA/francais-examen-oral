@@ -26,3 +26,13 @@ dialog{width:560px;max-width:94%;max-height:90dvh}.entry{padding:10px 0;border-t
 #exampleList li:before{background:white;color:#15675e}#exampleList span{flex:1}
 #exampleList button{padding:0;width:40px;height:40px;flex:none;border-radius:50%;font-size:20px}
 #exampleList .playing{background:#c4e8df}#exampleStatus{color:#984320}
+.auto{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;margin-top:16px;cursor:pointer}
+#autoSounds{width:19px;height:19px;accent-color:#15675e;margin:0}
+.size,.legend{font-size:13px;color:#486173;margin:4px 0 8px}
+.sounds{border-top:1px solid #beddd6;padding-top:10px;margin-top:8px}
+.phonemes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.phonemeWord{background:white;padding:6px;border-radius:10px;max-width:100%;text-align:center}
+.phonemeWord span{display:inline-block;min-width:22px;border-radius:4px;background:#e3e8ed;color:#526075;padding:1px 4px;font:18px/1.4 Arial;margin:1px}
+.phonemeWord .ok{background:#d4f2df;color:#105843}
+.phonemeWord .practice{background:#ffdbaf;color:#81340e;font-weight:bold;border-bottom:2px solid}
+#summary .voice button{display:inline-flex;padding:6px;background:white;margin:3px}

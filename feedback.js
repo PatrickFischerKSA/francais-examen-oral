@@ -187,6 +187,7 @@ function checkLine(container,field,r,i){
    if(r.clips[i])notes.voice=pronunciation(voice,r,i,s)
    const result=node('div','Grammatik wird geprüft …')
    box.append(result,voice)
+   if(r.clips[i])soundFeedback(container,voice,r,i,s,notes)
    if(!s){
     notes.grammar=result.textContent='Für die Grammatikprüfung fehlt der Wortlaut.'
     return
@@ -225,9 +226,11 @@ function checkLine(container,field,r,i){
 function summary(){
  const r=rounds[index]
  by('summary').replaceChildren()
+ soundSummary(r)
  r.notes.forEach((note,i)=>{
   const entry=node('div','','entry')
   entry.append(node('b',(i+1)+'. '+(r.texts[i]||'Aufnahme')),node('div',note.grammar),node('div',note.voice))
+  if(note.sounds)entry.append(node('div','Laute · '+note.sounds.note))
   by('summary').append(entry)
  })
 }

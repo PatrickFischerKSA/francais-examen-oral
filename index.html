@@ -9,7 +9,9 @@
 <main><section id="hero"><div><small id="label"></small><h1 lang="fr"></h1><p id="prompt" lang="fr"></p><button id="draw"><svg><use href="#shuffle"/></svg>Neues Thema</button></div></section>
 <article><section class="paper"><div class="bar"><h2>Meine fünf Sätze</h2><strong id="count"></strong></div>
 <p>Sprich frei oder schreib zuerst und lies dann vor. Tippe auf das Mikrofon, um einen Satz aufzunehmen.
-</p><details><summary>Wie funktioniert die Rückmeldung?</summary>Ändere den erkannten Text, wenn du etwas anderes sagen wolltest. Mit dem Mikrofon wiederholst du den Satz. Ein Klick auf einen Korrekturvorschlag ändert den Text. Die Grammatikprüfung kann Fehler übersehen. Die Spracherkennung vergleicht Wörter und kann sich verhören. Sie bewertet keine einzelnen Laute. Beim ersten Sprechen lädt sie ca. 45 MB.</details>
+</p><details><summary>Wie funktioniert die Rückmeldung?</summary>Ändere den erkannten Text, wenn du etwas anderes sagen wolltest. Mit dem Mikrofon wiederholst du den Satz. Ein Klick auf einen Korrekturvorschlag ändert den Text. Die Grammatikprüfung kann Fehler übersehen. Die Spracherkennung vergleicht Wörter und kann sich verhören. Beim ersten Sprechen lädt sie ca. 45 MB. Die zusätzliche Lautanalyse vergleicht deine Aufnahme direkt mit der Aussprache des eingegebenen Satzes. Bei freiem Sprechen prüfst du zuerst die Mitschrift. Verwende kurze Sätze bis 15 Sekunden und schreibe Zahlen aus. Bei Namen, Bindungen zwischen Wörtern und regionalen Varianten kann der Vergleich ungenau sein.</details>
+<label class="auto"><input type="checkbox" id="autoSounds"> Laute automatisch prüfen</label>
+<div class="size">Auch einzeln nach jeder Aufnahme möglich · einmalig ca. 140 MB zusätzlich</div>
 <div id="rows"></div><div id="status" role="status"></div>
 <div class="bar"><button id="reset">Neu beginnen</button><button id="done">Runde abschliessen ✓</button></div></section>
 <aside><section><div class="bar"><h2>Leitfragen</h2><button id="listen" title="Fragen vorlesen" aria-label="Fragen vorlesen"><svg><use href="#sound"/></svg></button></div>
@@ -23,4 +25,4 @@
 <ol id="exampleList" lang="fr"></ol>
 </details>
 <div id="summary"></div><div class="bar"><button id="back">Zurück</button><button id="next">Nächstes Thema →</button></div></dialog>
-<script src="feedback.js"></script><script src="app.js"></script></html>
+<script src="feedback.js"></script><script src="sounds.js"></script><script src="app.js"></script></html>
