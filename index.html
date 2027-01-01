@@ -7,6 +7,10 @@
 </svg>
 <header><nav><b lang="fr"><i></i>Français <span>Examen oral</span></b><button id="openStats" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V12M11 19V5M18 19V9" stroke-width="3"/></svg>Lernstatistik</button><select aria-label="Thema wählen" id="topics"></select><strong id="progress"></strong></nav></header>
 <main><section id="hero"><div><small id="label"></small><h1 lang="fr"></h1><p id="prompt" lang="fr"></p><button id="draw"><svg><use href="#shuffle"/></svg>Neues Thema</button></div></section>
+<section id="dailyCard">
+<div><small>TÄGLICHES LAUTTRAINING</small><h2 id="dailyHeadline">5 Minuten für deine Aussprache</h2><div id="dailyHint"></div></div>
+<button id="dailyOpen" aria-haspopup="dialog">Training starten →</button>
+</section>
 <article><section class="paper"><div class="bar"><h2>Meine fünf Sätze</h2><strong id="count"></strong></div>
 <p>Sprich frei oder schreib zuerst und lies dann vor. Tippe auf das Mikrofon, um einen Satz aufzunehmen.
 </p><details><summary>Wie funktioniert die Rückmeldung?</summary>Ändere den erkannten Text, wenn du etwas anderes sagen wolltest. Mit dem Mikrofon wiederholst du den Satz. Ein Klick auf einen Korrekturvorschlag ändert den Text. Die Grammatikprüfung kann Fehler übersehen. Die Spracherkennung vergleicht Wörter und kann sich verhören. Beim ersten Sprechen lädt sie ca. 45 MB. Tippe auf einen orange markierten Laut, um ihn im Aussprachetrainer nachzusprechen. Die zusätzliche Lautanalyse vergleicht deine Aufnahme direkt mit der Aussprache des eingegebenen Satzes. Bei freiem Sprechen prüfst du zuerst die Mitschrift. Verwende kurze Sätze bis 15 Sekunden und schreibe Zahlen aus. Bei Namen, Bindungen zwischen Wörtern und regionalen Varianten kann der Vergleich ungenau sein.</details>
@@ -27,7 +31,12 @@
 <div id="summary"></div><div class="bar"><button id="back">Zurück</button><button id="next">Nächstes Thema →</button></div></dialog>
 <dialog id="trainer" aria-labelledby="trainTitle">
 <div class="bar"><small>AUSSPRACHETRAINER</small><button id="trainClose" aria-label="Trainer schliessen">✕</button></div>
-<h2 id="trainTitle">Dein Ziellaut</h2>
+<div id="dailyWatch" hidden>
+<div class="bar"><b id="dailyMinute"></b><b id="dailyTime"></b><button id="dailyPause">Pause</button></div>
+<progress id="dailyBar" max="300" value="0" aria-label="Trainingsfortschritt"></progress>
+<div id="dailyCue"></div>
+</div>
+<h2 id="trainTitle" aria-live="polite">Dein Ziellaut</h2>
 <div id="trainSounds" class="choices"></div>
 <p id="trainTip"></p>
 <div id="trainWords" class="choices" lang="fr"></div>
@@ -48,7 +57,7 @@
 <div class="bar"><small>MEINE AUSSPRACHE</small><button id="closeStats" aria-label="Statistik schliessen">✕</button></div>
 <h2 id="statsTitle">Meine Lernstatistik</h2>
 <p id="storageNote"></p>
-<div id="totals"></div>
+<div id="totals"></div><button id="statsDaily">Zum 5-Minuten-Training →</button>
 <div id="week"></div>
 <details id="criteria"><summary>Wie wird mein Lernstand berechnet?</summary>
 <p>In jeder Aufnahme zählt ein Laut einmal. Sobald er an einer Stelle orange ist, zählt er als Übungshinweis. Sonst zählt ein grüner Treffer. Graue Stellen bleiben unbewertet.</p>
@@ -58,4 +67,10 @@
 <div id="statsList"></div>
 <div class="bar"><button id="eraseStats">Statistik löschen</button><button id="statsBack">Zurück</button></div>
 </dialog>
-<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="stats.js"></script><script src="app.js"></script></html>
+<dialog id="daily" aria-labelledby="dailyTitle">
+<div class="bar"><small>DEIN TAGESTRAINING</small><button id="dailyClose" aria-label="Tagestraining schliessen">✕</button></div>
+<h2 id="dailyTitle"></h2>
+<p id="dailyIntro"></p><div id="dailyPlan"></div>
+<p id="dailyNote"></p><div class="bar"><button id="dailyBack">Zurück</button><button id="dailyStart"></button></div>
+</dialog>
+<script src="trainer.js"></script><script src="feedback.js"></script><script src="sounds.js"></script><script src="stats.js"></script><script src="app.js"></script><script src="daily.js"></script></html>

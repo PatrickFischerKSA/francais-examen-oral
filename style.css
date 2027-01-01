@@ -100,3 +100,20 @@ dialog{width:560px;max-width:94%;max-height:90dvh}.entry{padding:10px 0;border-t
  .attempts{width:100%;padding-left:15px}
  .statRow{align-items:flex-start}
 }
+#dailyCard{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;padding:17px 26px;background:#fff2da;border-color:#efdcc0}
+#dailyCard h2{font-size:24px}
+#dailyCard small{font-size:11px;letter-spacing:1.5px;color:#864922}
+#dailyHint,#dailyCue{font-size:14px;color:#40556b;margin-top:4px}
+#dailyOpen,#dailyStart,#statsDaily{background:#193953;color:white}
+#statsDaily{margin-top:12px;width:100%}
+#daily{width:510px}
+#daily h2{margin-top:12px}
+.dayBlock{padding:10px 12px;border-bottom:1px solid #e3e8ea}
+.dayBlock span{font-size:13px;color:#526075}
+.dayBlock.current,#dailyWatch{background:#e0f3ed;border-radius:12px}
+#dailyWatch{padding:10px 14px;margin:8px 0}
+#dailyBar{width:100%;accent-color:#17635e;height:10px}
+#dailyTime{font-variant-numeric:tabular-nums;font-size:20px}
+#dailyNote{margin:14px 0}
+#dailyPause{background:white;padding:8px 11px}
+@media(max-width:630px){#dailyCard{align-items:stretch;flex-direction:column;padding:16px}#dailyCard h2{font-size:21px}#daily h2{font-size:23px}}

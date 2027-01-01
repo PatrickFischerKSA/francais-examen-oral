@@ -61,3 +61,13 @@ Die Statistik beginnt mit der ersten auswertbaren Lautanalyse ab dieser Version.
 - **Weiter festigen** umfasst alle anderen bewerteten Laute.
 
 Die Einteilung ist eine Übungshilfe. Die Statistik speichert im lokalen Browserspeicher nur Datum, zufällige Kennung sowie Laut und Bewertung. Es gibt keine Synchronisation. Wer dasselbe Browserprofil nutzt, teilt den Lernstand. «Neu beginnen» behält die Statistik. «Statistik löschen» entfernt sie getrennt von den Antworten. Das Löschen der Websitedaten entfernt auch den Lernstand.
+
+## Tägliches 5-Minuten-Training
+
+Auf der Startseite oder in der Lernstatistik öffnet sich der Tagesplan. Er verwendet die aktuellen Lautbewertungen im selben Browser. Laute aus «Gezielt üben» kommen zuerst, geordnet nach der Anzahl orangefarbener Bewertungen in den letzten fünf Versuchen. Bei Gleichstand haben Laute mit mehr Bewertungen Vorrang. Danach folgen «Weiter festigen», neue Laute und zuletzt sichere Laute zur Wiederholung.
+
+- Bei mindestens zwei schwierigen Lauten lautet die fünfminütige Folge A, B, C, A, B. Bei einem schwierigen Laut ist es A, B, A, C, A. Wiederholungen starten mit anderen Beispielwörtern.
+- Ohne schwierige Laute werden fünf unterschiedliche Laute ausgewählt. Ohne bisherige Bewertungen beginnt das Training mit /y/, /u/, /ɔ̃/, /ɑ̃/ und /ɛ̃/.
+- Jede Minute wechselt der Ziellaut automatisch. Während der Mikrofonfreigabe und Auswertung pausiert der Timer. Eine angefangene Aufnahme darf zu Ende gesprochen werden. Die tatsächliche Dauer kann deshalb über fünf Minuten liegen.
+- «Pause», «Später weiter» oder der Wechsel in einen anderen Tab unterbrechen das Training. Der Tagesplan, die Restzeit und die Anzahl der Ergebnisse pro Minute bleiben im Browser gespeichert. Die Uhrzeit des Geräts bestimmt den Kalendertag.
+- Jeder eindeutige Versuch aktualisiert die Lernstatistik sofort. Die Auswahl bleibt in der laufenden Runde konstant. Am Folgetag oder beim Start einer weiteren Runde werden die Laute neu ausgewählt. «Statistik löschen» entfernt auch den gespeicherten Tagesplan.

@@ -34,6 +34,7 @@ const learning=(()=>{
   attempts.set(source,{id:record.id,snapshot:JSON.stringify(scores)})
   if(available)try{localStorage.setItem(key,JSON.stringify(records))}catch{available=false}
   if(by('stats').open)render()
+  dailyTraining.refresh()
  }
  function overview(){
   const sounds=new Map(),days=new Map()
@@ -154,11 +155,11 @@ const learning=(()=>{
   by('eraseStats').onclick=()=>{
    if(!confirm('Alle bisherigen Lautbewertungen in diesem Browser löschen? Deine Antworten und abgeschlossenen Themen bleiben erhalten.'))return
    try{localStorage.removeItem(key);available=true}catch{available=false}
-   records=[];render()
+   records=[];dailyTraining.reset();render()
   }
   window.addEventListener('storage',e=>{
    if((e.key===key||e.key===null)&&by('stats').open)render()
   })
  })
- return {log}
+ return {log,dayOf,levels(){read();return overview().groups}}
 })()

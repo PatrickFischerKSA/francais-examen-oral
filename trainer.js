@@ -14,16 +14,18 @@ const practiceWords={
 const historyByWord=new Map()
 let training=null
 function trainKey(){return JSON.stringify([index,training.p,training.word])}
-function openTrainer(p,word){
+function openTrainer(p,word,daily=false){
  if(busy)return
  document.querySelectorAll('audio').forEach(a=>a.pause())
  window.speechSynthesis?.cancel()
  const focus=new Map([[p,new Set([word])]])
- for(const note of rounds[index].notes)for(const t of note.sounds?.targets||[]){
+ if(!daily)for(const note of rounds[index].notes)for(const t of note.sounds?.targets||[]){
   if(!focus.has(t.p))focus.set(t.p,new Set())
   focus.get(t.p).add(t.word)
  }
- training={focus}
+ training={focus,daily}
+ by('dailyWatch').hidden=!daily
+ by('trainBack').textContent=daily?'Später weiter':'Zurück'
  chooseSound(p)
  by('trainer').showModal()
  by('trainer').scrollTop=0
@@ -94,12 +96,14 @@ function assess(data,p,word){
  }else{
   trainMessage('Noch offen · /'+p+'/ war nicht sicher zuzuordnen. Sprich langsam in einem ruhigen Raum oder versuche ein anderes Beispielwort.',state)
  }
+ if(training?.daily)dailyTraining.result(state)
  if(state!=='skip')learning.log({},[{p,state}])
  const key=trainKey()
  historyByWord.set(key,[...(historyByWord.get(key)||[]).slice(-3),state])
  showHistory()
 }
 function lockTrainer(mode){
+ if(training?.daily)dailyTraining.mode(mode)
  const record=by('trainRecord')
  for(const button of by('trainer').querySelectorAll('button,input')){
   button.disabled=!!mode&&button.id!=='trainClose'&&!(button===record&&mode==='record')
@@ -160,6 +164,7 @@ async function trainRecord(){
 function closeTrainer(){
  const t=training
  if(!t)return
+ if(t.daily)dailyTraining.leave()
  training=null
  releaseTrainer(t)
  clearAttempt()
