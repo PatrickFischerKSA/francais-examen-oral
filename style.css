@@ -19,3 +19,10 @@ details{color:#3b5a73;margin-bottom:6px}summary{cursor:pointer;font-weight:600}
 .issue button{background:#fff;border:1px solid #d8c69e}.voice:not(:empty){background:#eaf5f4}.voice button{background:white}
 .player,.practice{display:flex;align-items:center;gap:6px;margin-bottom:6px}.practice button{flex:none;max-width:45%;overflow-wrap:anywhere}
 dialog{width:560px;max-width:94%;max-height:90dvh}.entry{padding:10px 0;border-top:1px solid #dee3e8}.entry div:last-child{color:#17635e}
+#examples{background:#eaf5f4;border-radius:14px;padding:12px 14px;color:#193953;margin-bottom:16px}
+#examples summary{color:#15675e;font-size:16px}#examples .bar{margin-top:10px}
+#examples button{background:white;color:#15675e}
+#exampleList{margin:8px 0 0}#exampleList li{align-items:center;border-radius:10px;gap:8px;padding:8px 4px;font-size:16px}
+#exampleList li:before{background:white;color:#15675e}#exampleList span{flex:1}
+#exampleList button{padding:0;width:40px;height:40px;flex:none;border-radius:50%;font-size:20px}
+#exampleList .playing{background:#c4e8df}#exampleStatus{color:#984320}

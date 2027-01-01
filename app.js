@@ -177,8 +177,106 @@ by('reset').onclick=()=>{
  const r=rounds[index];r.clips.forEach((_,i)=>clearClip(r,i));r.texts.fill('');r.done=false
  show(index);save()
 }
+const examples={
+ region:[
+  'Sur le dessin, je vois un lac et des montagnes.',
+  'J’habite dans un village près du lac.',
+  'Il y a environ mille habitants dans mon village.',
+  'Je préfère la plage parce que j’aime nager.',
+  'On peut aussi faire du bateau.'
+ ],
+ school:[
+  'Je me lève à sept heures.',
+  'Au petit-déjeuner, je mange du pain et un fruit.',
+  'Je vais à l’école en bus.',
+  'Après les cours, je joue au foot.',
+  'Le soir, je me couche à dix heures.'
+ ],
+ weekend:[
+  'Le samedi, je me lève à neuf heures.',
+  'Je passe la journée avec ma famille.',
+  'Nous allons au musée.',
+  'J’aime dessiner parce que ça me détend.',
+  'Le dimanche, je fais mes devoirs parce que j’ai le temps.'
+ ],
+ film:[
+  'À mon avis, c’est un film d’aventure.',
+  'J’aime les comédies parce que j’aime rire.',
+  'Je n’aime pas les films d’horreur car ils me font peur.',
+  'Mon film préféré raconte l’histoire de deux amis à la montagne.',
+  'J’aime les deux amis parce qu’ils sont courageux.'
+ ],
+ stars:[
+  'Ma star préférée s’appelle Léa et elle chante.',
+  'Elle vient de Paris.',
+  'Je l’admire parce qu’elle écrit ses chansons.',
+  'J’aime moins le chanteur Tom parce qu’il crie trop.',
+  'Pendant une journée, je suis une star et je donne un concert.'
+ ]
+}
+
+let reading=0
+function stopExamples(){
+ reading++
+ window.speechSynthesis?.cancel()
+ by('exampleStop').hidden=true
+ by('exampleStatus').textContent=''
+ by('exampleList').querySelector('.playing')?.classList.remove('playing')
+}
+function readExamples(start,all=false){
+ stopExamples()
+ const session=reading
+ const lines=examples[topics[index][0]]
+ const voice=window.speechSynthesis
+ function fail(){
+  if(session!==reading)return
+  stopExamples()
+  by('exampleStatus').textContent='Vorlesen nicht verfügbar. Prüfe, ob eine französische Stimme installiert ist.'
+ }
+ if(!voice)return fail()
+ const voices=voice.getVoices().filter(v=>v.lang.startsWith('fr'))
+ const preferred=voices.find(v=>v.localService&&v.lang==='fr-FR')||voices.find(v=>v.localService)||voices[0]
+ function play(i){
+  if(session!==reading)return
+  const item=by('exampleList').children[i]
+  item.classList.add('playing')
+  const msg=new SpeechSynthesisUtterance(lines[i])
+  msg.lang='fr-FR';msg.rate=.8
+  if(preferred)msg.voice=preferred
+  msg.onerror=fail
+  msg.onend=()=>{
+   if(session!==reading)return
+   item.classList.remove('playing')
+   if(all&&i+1<lines.length)play(i+1)
+   else stopExamples()
+  }
+  voice.speak(msg)
+ }
+ by('exampleStop').hidden=false
+ play(start)
+}
+function prepareExamples(){
+ const panel=by('examples')
+ panel.open=false
+ by('exampleList').replaceChildren()
+ panel.ontoggle=()=>{
+  if(!panel.open){stopExamples();return}
+  const list=by('exampleList')
+  if(!list.children.length)examples[topics[index][0]].forEach((s,i)=>{
+   const item=node('li','')
+   const btn=action('▷',()=>readExamples(i))
+   btn.setAttribute('aria-label','Mustersatz '+(i+1)+' vorlesen')
+   item.append(node('span',s),btn)
+   list.append(item)
+  })
+  panel.scrollIntoView({block:'nearest'})
+ }
+}
+by('exampleAll').onclick=()=>readExamples(0,true)
+by('exampleStop').onclick=stopExamples
+$('dialog').onclose=stopExamples
 by('done').onclick=()=>{
- rounds[index].done=true;save();update();resetTimer();summary();$('dialog').showModal()
+ rounds[index].done=true;save();update();resetTimer();summary();prepareExamples();$('dialog').showModal();$('dialog').scrollTop=0
 }
 by('back').onclick=()=>$('dialog').close()
 by('next').onclick=()=>{$('dialog').close();draw()}

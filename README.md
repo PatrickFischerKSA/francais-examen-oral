@@ -23,3 +23,7 @@ Grammatik und Spracherkennung laufen auf dem Gerät. Beim ersten Sprechen lädt 
 
 - [Grammalecte 1.10.0](https://www.grammalecte.net/moz/thunderbird-grammalecte-fr-v1.10.0.xpi) von Olivier R., basierend auf Lightproof. JavaScript-Quellcode und Daten in vendor/grammalecte, angepasster Worker in vendor/check.js. [GPLv3](vendor/GRAMMALECTE-LICENSE.txt).
 - [vosk-browser 0.0.8](https://github.com/ccoreilly/vosk-browser) (npm-Paket, dist/vosk.js) und [Vosk small fr 0.22 von Alpha Cephei](https://alphacephei.com/vosk/models), unveränderte Modelldaten als tar.gz mit Ordner model. [Apache 2.0](vendor/APACHE-2.0.txt).
+
+## Mustersätze
+
+Nach «Runde abschliessen» öffnet «Fünf Mustersätze» je eine einfache Beispielantwort pro Leitfrage. Mit ▷ lässt sich ein Satz anhören, mit «Alle vorlesen» die ganze Reihe. Die Vorlesefunktion nutzt die französische Sprachausgabe des Browsers. Für die Beispiele werden nur die vorgegebenen Sätze verwendet.
